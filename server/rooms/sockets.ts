@@ -13,6 +13,7 @@ export function attachRooms(
   const active = new Map<string, Socket<ClientEvents, ServerEvents>>();
   const channel = (code: string) => "lobby:" + code;
   const registry = new Registry({
+    expired:game.expired,
     close: game.close,
     update: (lobby) => {
       io.to(channel(lobby.code)).emit("room:state", lobby);

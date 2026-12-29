@@ -287,4 +287,9 @@ it("switches spectator subscriptions, restores selection and rejects eliminated 
   const final = await open(out.credential);
   expect(final.game?.champion).toBe(a.id);
   expect(final.game?.statistics).toHaveLength(6);
+  advance(30*60*1000)
+  service.registry.sweep(Date.now())
+  await expect.poll(()=>final.exit).toMatch(/closed/)
+  expect(final.room).toBeUndefined()
+  expect(await final.submit('game')).toHaveProperty('error')
 }, 15000);

@@ -66,6 +66,9 @@ export function Entry({
 }: { create: boolean; code: string } & Controls) {
   const [difficulty, setDifficulty] = useState<Difficulty>(defaults.difficulty);
   const [role, setRole] = useState("Play");
+  const [estimate,setEstimate]=useState({...defaults})
+  const stages=estimate.capacity>25?3:estimate.capacity>5?2:1
+  const minutes=Math.ceil(stages*(rules.introSeconds+estimate.rounds*(estimate.duration+rules.resultsSeconds))/60)
   return (
     <form
       className="panel entry"
@@ -135,6 +138,7 @@ export function Entry({
                   min={rules[field][0]}
                   max={rules[field][1]}
                   defaultValue={defaults[field]}
+                  onChange={e=>setEstimate({...estimate,[field]:e.currentTarget.valueAsNumber})}
                   name={field}
                 />
                 <small>{rules[field].join("–")}</small>
@@ -156,6 +160,7 @@ export function Entry({
             options={["Play", "Spectate"]}
             select={setRole}
           />
+          <p className="hint estimate" aria-live="polite"><Clock3 size={15}/> {Number.isFinite(minutes)&&minutes>0?`About ${minutes} min at capacity, plus tie-breaks`:'Enter your settings to estimate play time'}</p>
         </>
       )}
       <Button className="primary w-full" disabled={disabled}>

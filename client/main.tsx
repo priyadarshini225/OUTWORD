@@ -44,7 +44,7 @@ function Landing() {
       transition={{ duration: 0.45 }}
     >
       <p className="eyebrow">Multiplayer word game</p>
-      <h1 aria-label="OUTWORD">
+      <h1 className="wordmark" aria-label="OUTWORD">
         <span>OUT</span>
         <span>WORD</span>
       </h1>
@@ -129,7 +129,9 @@ function Home() {
           </button>
         </div>
       </header>
-      {error && (
+      {status==='Inactive' ? <div role="alert" className="notice">
+        Active in another tab.<button className="resume" onClick={()=>location.reload()}>Use this tab</button>
+      </div> : error && status!=='Reconnecting' && (
         <div role="alert" className="notice">
           {error}
           <button onClick={() => setError("")} aria-label="Dismiss">
@@ -145,10 +147,12 @@ function Home() {
       {content ? (
         <motion.main
           className="workspace"
+          aria-label={game?'Tournament game':room?'Room lobby':create?'Create game':'Join game'}
           key={room?.code ?? route}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
         >
+          <h1 className="sr-only">{game?'OUTWORD tournament':room?'Room lobby':create?'Create game':'Join game'}</h1>
           {room && game ? (
             <Gameplay
               {...{

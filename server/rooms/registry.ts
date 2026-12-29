@@ -25,6 +25,7 @@ interface Room {
   removed: Set<string>;
 }
 interface Delivery {
+  expired:(code:string)=>boolean;
   close: (code: string) => void;
   update: (lobby: Lobby) => void;
   enter: (session: string, code: string, id: string) => void;
@@ -145,7 +146,7 @@ export class Registry {
             .length < 2
         )
           throw new LobbyError("Connect at least two players to start.");
-        // Phase 3 will consume this frozen, active roster.
+        // Only connected players enter the initial draw.
         for (const member of members)
           if (member.disconnectedAt !== undefined)
             this.remove(current, member, "");
@@ -172,6 +173,10 @@ export class Registry {
   }
   sweep(now: number) {
     for (const room of this.rooms.values()) {
+      if(this.delivery.expired(room.code)){
+        for(const member of room.members.values())this.remove(room,member,'This completed tournament has closed.')
+        continue
+      }
       const offline = [...room.members.values()].filter(
         (m) =>
           m.disconnectedAt !== undefined &&

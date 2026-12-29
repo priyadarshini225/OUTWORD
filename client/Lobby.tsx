@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import {
   Check,
@@ -16,6 +16,11 @@ import type { Controls } from "./useRoom";
 function Invite({ code }: { code: string }) {
   const link = location.origin + "/#join/" + code;
   const [result, setResult] = useState("");
+  useEffect(()=>{
+    if(result!=='Copied!')return
+    const timeout=setTimeout(()=>setResult(''),2500)
+    return ()=>clearTimeout(timeout)
+  },[result])
   async function copy() {
     try {
       await navigator.clipboard.writeText(link);
@@ -34,7 +39,7 @@ function Invite({ code }: { code: string }) {
         marginSize={4}
         title="Scan to join this room"
       />
-      <button className="copy" onClick={copy}>
+      <button className="copy" aria-live="polite" onClick={copy}>
         {result === "Copied!" ? <Check size={18} /> : <Copy size={18} />}
         {result === "Copied!" ? "Copied!" : "Copy invite link"}
       </button>
@@ -88,7 +93,7 @@ export function Lobby({
               {players.length} / {settings.capacity}
             </span>
           </h3>
-          <ul aria-label="Participants">
+          <ul aria-label="Participants" tabIndex={0}>
             {members.map((player, i) => (
               <li key={player.id}>
                 <div className={"avatar color" + (i % 4)}>

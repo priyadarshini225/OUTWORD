@@ -35,12 +35,16 @@ npm run typecheck
 npm test
 npm run build
 npm run smoke
+npm run e2e
+npm run load
 npm start
 ```
 
 The smoke check runs a temporary built server on port 4182 by default. Stop other processes using your chosen port before running it. Set PORT in the process environment to override the port, for example `$env:PORT='8080'` in PowerShell. The example environment file is a reference. Node does not load it automatically.
 
-For a single persistent Node service install with `npm ci` including dev dependencies, run `npm run build`, then use `npm start`. Keep package.json, production dependencies and the whole dist directory. Health endpoint `GET /health` returns JSON. Allow WebSocket upgrades on the same origin. Remote deployment and 100-player load testing are scheduled for Phase 5.
+The browser check uses a local production build and installed Chrome; it exercises a tournament at desktop and mobile sizes and checks rendered screens with axe. The load check starts an isolated local server and 100 WebSocket clients. Set `LOAD_PORT` to change its default port 4196. These are local verification tools, not hosted-capacity guarantees.
+
+For a single persistent Node service install with `npm ci` including dev dependencies, run `npm run build`, then use `npm start`. Keep package.json, production dependencies and the whole dist directory. Health endpoint `GET /health` returns JSON. Allow WebSocket upgrades on the same origin. [render.yaml](render.yaml) configures a single Render web service. Room, match and signing-key state are in memory, so restarts clear active sessions and multiple instances are not supported. Hosted deployment and production load testing remain outstanding.
 
 ## Rules
 

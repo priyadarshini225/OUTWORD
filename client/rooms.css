@@ -261,6 +261,10 @@
   padding-inline: 6px;
   font-size: 22px;
 }
+.notice .resume{font-size:15px;text-decoration:underline}
+.entry .estimate{display:flex;align-items:center;gap:6px;color:#b8d9ff}
+.roster ul:focus-visible,.chips:focus-visible{border-radius:6px}
+.segments button,.subtle,.copy{min-height:36px}
 @media (max-width: 720px) {
   .lobby-grid {
     grid-template-columns: minmax(0, 1fr);

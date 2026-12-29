@@ -14,7 +14,8 @@ export function Tiles({ pattern }: { pattern: string }) {
   return (
     <div
       className="flex gap-2 justify-center"
-      aria-label={pattern.replaceAll("_", " blank ")}
+      role="img"
+      aria-label={'Pattern: '+[...pattern].map(letter=>letter==='_'?'blank':letter).join(', ')}
     >
       {[...pattern].map((letter, i) => (
         <span key={i} className={letter === "_" ? "tile blank" : "tile"}>

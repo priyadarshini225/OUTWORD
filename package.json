@@ -13,7 +13,9 @@
     "test": "vitest run",
     "build": "npm run typecheck && vite build && tsc -p tsconfig.server.json && node scripts/assets.mjs",
     "start": "node dist/server/index.js",
-    "dictionary": "node scripts/dictionary.mjs"
+    "dictionary": "node scripts/dictionary.mjs",
+    "load": "node scripts/load.mjs",
+    "e2e": "node scripts/browser.mjs"
   },
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^5.2.0",
@@ -34,6 +36,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^5",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1",
     "prettier": "^3.7",
     "tailwindcss": "^4.1",
     "tsx": "^4.20",

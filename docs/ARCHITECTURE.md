@@ -1,5 +1,13 @@
 # OUTWORD architecture
 
+## Final verification and deployment
+
+The production server adds a restrictive Content Security Policy and standard browser security headers. `render.yaml` describes one Render web service with the production build and health check. Rooms, matches and the per-process signing key remain in memory; this configuration does not provide durable sessions or multi-instance coordination.
+
+The local Playwright check uses the built app, three isolated browser profiles and Chrome. It exercised the guide, room creation and joining, a shared answer, private word restoration, results, spectator view, tie-break, champion and tournament overview at desktop and small mobile viewports. Axe reported zero WCAG 2.1 A/AA violations across all 15 checked screens.
+
+The local WebSocket load run connected 100 players in 20 groups, including 10 reconnects, and completed the initial stage with no unexpected disconnects. It recorded 1,220 acknowledgments (1,020 accepted and 200 rejected), p50/p95/p99/max acknowledgment latency of 27.46/95.45/120.26/128.43 ms, 90 MiB peak sampled RSS and 24.51 ms event-loop-delay p99. The final reveal arrived 47 ms after the deadline. This is one local run, not a production capacity guarantee. Run the checks with `npm run e2e` and `npm run load`; the browser check needs Chrome, and `LOAD_PORT` overrides the load runner's default port.
+
 ## Phase 4 tournament lifecycle
 
 Match owns the shared clock and current group channels. Tournament owns stage history, player statistics, qualification eligibility and a single shuffled fallback order. No socket event accepts a score, group assignment or winner from a player. A new stage uses the existing balanced allocator, resets competitive units and exclusive counts, preserves the used-pattern set and increments difficulty up to Hard.
@@ -16,7 +24,7 @@ The overview shares group membership, ties and outcomes, never live private answ
 
 ### Phase 4 verification
 
-All 40 Vitest tests in five files passed. Ten tournament tests include 100 simulated competitors through 20, four and one group, multiple rounds per stage, difficulty progression, score resets, simultaneous tie-breaks, scoreless fallback, expired hosts, zero or one eligible qualifier, spectator subscriptions, reconnects and attempts by eliminated players to submit. The 100-player scenario exercises the engine in memory. Measuring capacity with 100 live clients remains a Phase 5 task.
+All 40 Vitest tests in five files passed. Ten tournament tests include 100 simulated competitors through 20, four and one group, multiple rounds per stage, difficulty progression, score resets, simultaneous tie-breaks, scoreless fallback, expired hosts, zero or one eligible qualifier, spectator subscriptions, reconnects and attempts by eliminated players to submit.
 
 TypeScript, the production build and the authenticated WebSocket smoke test passed. Headless Chrome ran a real-time tournament on the local production build with six isolated player profiles and a spectator host. The host changed groups and checked the overview. Two winners advanced to a Medium final while eliminated players watched. The winner and host saw the same champion. A separate three-player game tied two leaders, kept the third player out of sudden death, and resolved equal sudden-death points and exclusive counts by the first valid submission. These checks used desktop Chrome, including a 375-pixel mobile viewport.
 

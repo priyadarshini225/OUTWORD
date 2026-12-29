@@ -161,7 +161,7 @@ function WordInput({
         <h3>
           Your words <small>{words.length}</small>
         </h3>
-        <div className="chips">
+        <div className="chips" tabIndex={0} role="region" aria-label="Accepted words">
           {words.length ? (
             [...words].reverse().map((word) => (
               <motion.span
@@ -240,7 +240,8 @@ export function Gameplay(props: PlayProps) {
           <section className="panel board">
             <div className={"clock " + (seconds <= 10 ? "urgent" : "")}>
               <Clock3 size={21} />
-              <time>{time}</time>
+              <time role="timer" dateTime={'PT'+seconds+'S'}>{time}</time>
+              <span className="sr-only" aria-live="polite">{[30,10,5].includes(seconds)?seconds+' seconds left':''}</span>
               {me ? (
                 <small>
                   Stage score <strong>{me.total}</strong>

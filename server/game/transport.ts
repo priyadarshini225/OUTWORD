@@ -89,6 +89,7 @@ export function games(
   });
   return {
     tick,
+    expired:(code:string)=>matches.get(code)?.expired??false,
     detach,
     enter(peer: Peer, code: string, id: string) {
       seats.set(peer, { code, id });

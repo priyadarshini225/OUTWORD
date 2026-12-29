@@ -72,6 +72,9 @@ export class Match {
   get size() {
     return this.groups.length;
   }
+  get expired(){
+    return this.phase==='complete'&&this.resources.now()-this.start>=30*60*1000
+  }
   groupFor(id: string) {
     return this.watching.get(id) ?? this.assignment.get(id) ?? 0;
   }
