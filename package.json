@@ -1,0 +1,43 @@
+{
+  "name": "outword",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "smoke": "node scripts/smoke.mjs",
+    "dev": "tsx watch server/dev.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "npm run typecheck && vite build && tsc -p tsconfig.server.json && node scripts/assets.mjs",
+    "start": "node dist/server/index.js",
+    "dictionary": "node scripts/dictionary.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "framer-motion": "^12.23.0",
+    "lucide-react": "^0.562.0",
+    "@fontsource-variable/space-grotesk": "^5.2.0",
+    "@fontsource/barlow-condensed": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "@tailwindcss/vite": "^4.1",
+    "tailwindcss": "^4.1",
+    "vite": "^7.3",
+    "typescript": "~5.9",
+    "tsx": "^4.20",
+    "vitest": "^4.0",
+    "prettier": "^3.7"
+  }
+}
