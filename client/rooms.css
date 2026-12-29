@@ -1,0 +1,337 @@
+.interior .orbit {
+  opacity: 0.23;
+  scale: 0.7;
+}
+.interior .workspace {
+  margin: 12px auto 60px;
+  width: min(90%, 850px);
+  text-align: left;
+  min-width: 0;
+}
+.interior {
+  grid-template-columns: minmax(0, 1fr);
+}
+.panel {
+  border: 1px solid #4562a783;
+  border-radius: 25px;
+  background: linear-gradient(150deg, #152451fa, #0c1434fa 72%);
+  box-shadow:
+    0 18px 50px #0004,
+    inset 0 1px #a2cfff22;
+  padding: clamp(18px, 3vw, 32px);
+}
+.entry {
+  max-width: 490px;
+  margin: auto;
+  display: grid;
+  gap: 18px;
+}
+.workspace h2 {
+  font-weight: 700;
+  font-size: clamp(26px, 4vw, 37px);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.workspace h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 20px;
+}
+.subtle,
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #bfd0ff;
+  font-weight: 600;
+  font-size: 14px;
+  width: fit-content;
+}
+.subtle:hover,
+.copy:hover {
+  color: white;
+}
+.entry label,
+.entry legend {
+  font-weight: 600;
+  font-size: 14px;
+  color: #d7e2ff;
+  min-width: 0;
+}
+.entry input,
+.invitation input,
+.segments {
+  background: #060e28;
+  border: 1px solid #374b81;
+  border-radius: 12px;
+  margin-top: 7px;
+  width: 100%;
+}
+.entry input,
+.invitation input {
+  padding: 11px 13px;
+  font-size: 16px;
+  color: white;
+}
+.entry .code,
+.digits {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ice);
+  font-weight: 700;
+}
+.entry .code {
+  font-size: 23px;
+}
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.numbers input {
+  font-weight: 700;
+  font-size: 19px;
+  padding: 8px 10px;
+}
+.workspace small,
+.hint,
+.summary {
+  color: #a7b8de;
+  font-size: 13px;
+}
+.numbers small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 500;
+}
+.numbers + .hint {
+  margin-top: -11px;
+}
+.entry fieldset {
+  min-width: 0;
+}
+.segments {
+  display: flex;
+  padding: 4px;
+}
+.segments button {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+  border-radius: 8px;
+  color: #9db2df;
+  font-size: 14px;
+  font-weight: 600;
+}
+.segments button[aria-pressed="true"] {
+  background: #274090;
+  color: white;
+  box-shadow: inset 0 0 0 1px #5387ff;
+}
+.workspace .action {
+  height: 54px;
+  font-size: 18px;
+  border-radius: 13px;
+}
+.workspace .action:disabled {
+  opacity: 0.52;
+  box-shadow: none;
+}
+.lobby-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 20px;
+}
+.summary {
+  margin: 9px 0 24px;
+  font-size: 15px;
+}
+.invitation,
+.roster {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.invitation {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 17px;
+}
+.invitation .eyebrow {
+  font-size: 11px;
+}
+.invitation .eyebrow:before,
+.invitation .eyebrow:after {
+  width: 25px;
+}
+.digits {
+  font-size: clamp(29px, 4vw, 43px);
+  line-height: 1;
+}
+.invitation > svg {
+  border-radius: 12px;
+  max-width: 100%;
+}
+.copy {
+  color: white;
+  padding: 10px 18px;
+  background: #263b79;
+  border: 1px solid #5575cc;
+  border-radius: 12px;
+}
+.roster h3 span {
+  margin-left: auto;
+  font-size: 16px;
+  color: var(--color-ice);
+}
+.roster ul {
+  margin-top: 16px;
+  max-height: 41vh;
+  overflow: auto;
+}
+.roster li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 0;
+  border-top: 1px solid #95acff29;
+}
+.roster li button {
+  padding: 10px;
+  border-radius: 10px;
+}
+.roster li button:hover {
+  background: #ff577633;
+  color: #ff93a6;
+}
+.roster li b {
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  background: #f7be64;
+}
+.roster li b.online {
+  background: #41fabc;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: white;
+  font-size: 19px;
+  font-weight: bold;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(130deg, #3891ff, #493df7);
+}
+.color1 {
+  filter: hue-rotate(45deg);
+}
+.color2 {
+  filter: hue-rotate(-55deg);
+}
+.color3 {
+  filter: hue-rotate(80deg);
+}
+.notice {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 5;
+  max-width: 95%;
+  width: max-content;
+  background: #561d42;
+  border: 1px solid #ff86ad;
+  color: white;
+  border-radius: 14px;
+  padding: 10px 16px;
+  box-shadow: 0 8px 22px #0006;
+}
+.notice button {
+  padding-inline: 6px;
+  font-size: 22px;
+}
+@media (max-width: 720px) {
+  .lobby-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .lobby {
+    max-width: 480px;
+    margin: auto;
+  }
+  .invitation:has(.digits) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 9px;
+  }
+  .invitation > svg {
+    grid-area: 1/2/4/3;
+    width: min(24vw, 110px);
+    height: auto;
+  }
+  .invitation .eyebrow:before,
+  .invitation .eyebrow:after {
+    display: none;
+  }
+  .invitation label {
+    grid-column: 1/-1;
+  }
+  .copy {
+    font-size: 13px;
+    padding: 8px;
+    justify-content: center;
+  }
+  .digits {
+    font-size: clamp(21px, 6vw, 32px);
+    letter-spacing: 0.07em;
+  }
+  .roster li {
+    gap: 7px;
+  }
+  .summary {
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .entry {
+    gap: 15px;
+  }
+  .numbers label span,
+  .segments button {
+    font-size: 12px;
+  }
+  .roster ul {
+    max-height: 32vh;
+  }
+  .interior .orbit {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .numbers svg {
+    display: none;
+  }
+  .roster li button {
+    padding: 6px;
+  }
+  .avatar {
+    width: 30px;
+    height: 32px;
+  }
+  .digits {
+    font-size: 20px;
+  }
+  .panel {
+    padding: 15px;
+  }
+}

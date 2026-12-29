@@ -1,0 +1,110 @@
+import { useEffect, useRef, useState } from "react";
+import { io, type Socket } from "socket.io-client";
+import type {
+  ClientEvents,
+  ServerEvents,
+  Lobby,
+  Command,
+} from "../shared/contracts";
+
+export function useRoom() {
+  const [status, setStatus] = useState("Connecting");
+  const [room, setRoom] = useState<Lobby>();
+  const [id, setId] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const peer = useRef<Socket<ServerEvents, ClientEvents> | null>(null);
+  useEffect(() => {
+    const socket: Socket<ServerEvents, ClientEvents> = io({
+      autoConnect: false,
+      reconnection: false,
+    });
+    peer.current = socket;
+    let stopped = false,
+      timer: number,
+      delay = 500,
+      restored = false,
+      hadSeat = false;
+    function retry() {
+      if (stopped) return;
+      setStatus("Reconnecting");
+      clearTimeout(timer);
+      timer = window.setTimeout(connect, delay);
+      delay = Math.min(8000, delay * 2);
+    }
+    async function connect() {
+      try {
+        const response = await fetch("/api/session", {
+          signal: AbortSignal.timeout(7000),
+        });
+        if (!response.ok) throw Error();
+        if (!stopped) socket.connect();
+      } catch {
+        retry();
+      }
+    }
+    socket.on("connect", () => {
+      delay = 500;
+      socket.emit("sync");
+    });
+    socket.on("ready", () => {
+      setStatus("Online");
+      if (hadSeat && !restored) {
+        hadSeat = false;
+        setId("");
+        setRoom(undefined);
+        setError("Your room session expired.");
+      }
+    });
+    socket.on("disconnect", (reason) => {
+      restored = false;
+      setBusy(false);
+      if (reason === "io server disconnect") setStatus("Inactive");
+      else retry();
+    });
+    socket.on("connect_error", retry);
+    socket.on("room:identity", (value) => {
+      hadSeat = restored = true;
+      setId(value);
+      setError("");
+      history.replaceState(null, "", "/");
+    });
+    socket.on("room:state", setRoom);
+    socket.on("room:exit", (reason) => {
+      hadSeat = restored = false;
+      setId("");
+      setRoom(undefined);
+      setError(reason);
+      history.replaceState(null, "", "/");
+    });
+    connect();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      socket.disconnect();
+    };
+  }, []);
+  function send(command: Command) {
+    const socket = peer.current;
+    if (!socket?.connected || busy || status !== "Online") return;
+    setBusy(true);
+    setError("");
+    socket.timeout(5000).emit("room:command", command, (timeout, message) => {
+      setBusy(false);
+      if (timeout) {
+        setError("Connection interrupted. Restoring your room…");
+        socket.disconnect();
+      } else if (message) setError(message);
+    });
+  }
+  return {
+    room,
+    id,
+    status,
+    error,
+    setError,
+    disabled: status !== "Online" || busy,
+    send,
+  };
+}
+export type Controls = Pick<ReturnType<typeof useRoom>, "send" | "disabled">;

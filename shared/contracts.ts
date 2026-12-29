@@ -19,7 +19,42 @@ export interface GameSettings {
 }
 export interface ServerEvents {
   ready: (state: { serverTime: number }) => void;
+  "room:state": (room: Lobby) => void;
+  "room:identity": (id: string) => void;
+  "room:exit": (reason: string) => void;
 }
 export interface ClientEvents {
   sync: () => void;
+  "room:command": (
+    command: Command,
+    reply: (error: string | null) => void,
+  ) => void;
 }
+export type Command =
+  | { type: "create"; name: string; settings: GameSettings }
+  | { type: "join"; name: string; code: string }
+  | { type: "kick"; id: string }
+  | { type: "start" | "leave" };
+export interface Participant {
+  id: string;
+  name: string;
+  playing: boolean;
+  connected: boolean;
+}
+export interface Lobby {
+  code: string;
+  settings: GameSettings;
+  hostId: string;
+  locked: boolean;
+  members: Participant[];
+}
+export const codeLetters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const codeLength = 6;
+export const nameLimit = 24;
+export const defaults: GameSettings = {
+  capacity: 20,
+  rounds: rules.defaultRounds,
+  duration: 90,
+  difficulty: "Easy",
+  playingHost: true,
+};

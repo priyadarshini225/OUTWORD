@@ -27,6 +27,10 @@ try {
     (await fetch(url + "/server/data/words.tsv", { signal })).status,
     404,
   );
+  const session = await fetch(url + "/api/session", { signal });
+  client.io.opts.extraHeaders = {
+    Cookie: session.headers.get("set-cookie").split(";")[0],
+  };
   const ready = once(client, "ready", { signal });
   client.on("connect", () => client.emit("sync"));
   client.connect();

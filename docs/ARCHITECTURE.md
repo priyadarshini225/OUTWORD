@@ -1,6 +1,22 @@
-# Phase 1 architecture
+# OUTWORD architecture
 
-## Service boundary
+## Phase 2 lifecycle
+
+The browser first requests `GET /api/session`. The server sets a signed, random, HTTP-only SameSite Strict session cookie. HTTPS mode adds Secure and a host-only cookie prefix. The server checks the cookie at socket connection and rejects mismatched browser origins. A separate public UUID identifies each participant in the lobby. No cookie or private membership key appears in the shared view or invitation. Cookies represent browser profiles, so removing a user cannot block a new profile or device.
+
+The typed `room:command` event accepts create, join, kick, leave or start. A runtime parser checks every command and reconstructs permitted fields. Names are Unicode-normalized, trimmed and checked case-insensitively. Capacity and name checks run synchronously with insertion to protect the last seat. Command acknowledgments return a user-facing error or null. A per-socket limit allows 30 room commands per ten seconds. It is a basic abuse safeguard and resets on reconnection.
+
+Registry maps link codes and sessions to rooms. Socket.IO channels isolate snapshots by room code. Only the joining socket receives its public identity. The newest socket replaces an older connection before its disconnect handler can mark the new connection offline. Refresh and retry restore the authoritative snapshot. Clients retry with a bounded backoff.
+
+Before launch, disconnected seats expire after 60 seconds. A one-second sweep and a check at connection time enforce expiry. Explicit departure triggers immediate removal. Host transfer prefers the longest-standing connected participant. Empty rooms are discarded. Start freezes connected participants only, requires two competitors, and rejects new joins. Locked rosters remain available for reconnection until everyone has been offline for the grace period or leaves. Phase 3 will attach the match lifecycle at that boundary. No timers or simulated matches run in the lobby.
+
+## Phase 2 verification
+
+Vitest passed 23 tests across three files, including eight integration tests against a listening Node server. Coverage includes invalid cookies and origins, malformed commands, nickname collisions, simultaneous requests for the last seat, room isolation, spectator capacity, unauthorized actions, removal, roster locking, replacement connections, seat expiry, host transfer and cleanup. Grace expiry was simulated by advancing the cleanup timestamp. TypeScript, the production build and the authenticated production WebSocket smoke check passed.
+
+Headless Chrome checks ran against Vite and the built server with separate cookie stores. They covered creating a room, copying an invitation, decoding the displayed QR image and matching its contents to the clipboard, joining via the link, live roster changes, forced WebSocket closure and recovery, refresh, removal, blocked reentry and launch. Viewports included 1280×900, 375×812 and 320×568. These checks used temporary local browser tooling. A physical phone camera, internet hosting and 100 active clients have not been tested.
+
+## Phase 1 service boundary
 
 Express and Socket.IO share an HTTP server. Production serves only dist/client. The dictionary remains in dist/server/data and is resolved relative to the compiled module. Vite runs only during development. React displays a connection status after the server responds to an empty sync event with ready and a server timestamp. The server ignores sync payloads with arguments. No client gameplay events exist yet.
 
@@ -25,7 +41,7 @@ A draw prefers fresh patterns of one length within a band of ten consecutive ans
 - Filter out players who have been offline for at least 60 seconds at evaluation. Keep scores and submissions intact. Compare stage units, then exclusive count. Only tied leaders enter a 30-second sudden death. Compare sudden units, sudden exclusives, earliest server submission time, then lowest unique rank from a preassigned random permutation. Missing submissions have no time advantage. The tournament controller will supply server times and ranks in Phase 4.
 - A group without eligible players contributes no qualifier. Zero qualifiers ends the competition without a champion, one wins directly and two or more regroup. The algorithms are pure decisions. Live disconnect handling, timeout scheduling and automatic transitions belong to later phases.
 
-## Verified locally
+## Phase 1 verification
 
 Node 22.16.0 and npm 11.6.2 on Windows. A clean npm ci succeeded. Vitest passed 15 tests across two files, including all roster sizes 2–100, score sharing, qualification, grace expiry, input validation and five consecutive draws for 20 groups per level. TypeScript and the production build passed. The production smoke check confirmed HTML, JSON health, a 404 for the private word file and a Socket.IO sync over WebSocket.
 

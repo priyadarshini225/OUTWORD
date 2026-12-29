@@ -2,7 +2,7 @@
 
 **Think fast. Find what others miss.**
 
-OUTWORD is a browser word game for short team tournaments. Phase 1 of 5 includes the landing page, How to play guide, a live server connection and server-side game algorithms. Create Game and Join Game are disabled until Phase 2. There are no live matches yet.
+OUTWORD is a browser word game for short team tournaments. Phase 2 of 5 includes live multiplayer lobbies, invitations, session restoration and a server-controlled roster lock. Playable rounds begin in Phase 3.
 
 ## Run locally
 
@@ -14,6 +14,16 @@ npm run dev
 ```
 
 Open [the local app](http://localhost:3000). Check for the green connection indicator and open **How to play**. Escape or Got it closes the guide. Vite runs as middleware on the same HTTP server as Socket.IO. No database, API key or dictionary download is needed.
+
+## Try a lobby
+
+1. Choose Create Game. Set a nickname, maximum players (2–100), rounds per stage (1–5), seconds per round (60–120), difficulty and role. A host who plays uses one seat. Spectating hosts need two other players.
+2. Copy the invitation or use the six-character code in a separate browser profile or private window. Tabs sharing cookies represent the same participant. Opening a second tab transfers the active connection.
+3. For phones on the same network, open the host page using the computer's reachable LAN address before sharing the QR. A localhost invitation only works on the same computer. If clipboard access is unavailable, select and copy the link shown.
+4. Refresh either page. Check that names, host authority and room code stay the same. A disconnected lobby participant retains a seat for 60 seconds. Leaving explicitly releases it immediately. A departing host passes control to the earliest connected participant.
+5. Try removing a participant before start. The same browser session cannot rejoin the room after removal. Start Game requires two connected competitors, releases offline seats and closes competitive entry. The current release ends at the locked roster. Use Leave to exit.
+
+Set `COOKIE_SECURE=true` on HTTPS deployments and preserve the external Host header through the reverse proxy. The default supports local HTTP. Room state and the signing key live in one Node process and disappear on restart.
 
 ## Verify and serve
 
@@ -44,7 +54,7 @@ See [architecture and verification notes](docs/ARCHITECTURE.md) for algorithms, 
 ## Roadmap
 
 1. Foundation, dictionary and game algorithms — complete.
-2. Rooms, lobby, invitation links, QR codes and sessions.
+2. Rooms, lobby, invitation links, QR codes and sessions — implemented.
 3. Timed gameplay, private submissions and results.
 4. Tournament progression, spectators and champions.
 5. Polish, browser and load testing, deployment and publication.

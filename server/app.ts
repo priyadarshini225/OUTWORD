@@ -4,6 +4,8 @@ import { Server } from "socket.io";
 import type { ClientEvents, ServerEvents } from "../shared/contracts.js";
 import { loadWords } from "./dictionary/index.js";
 import { buildPool } from "./dictionary/patterns.js";
+import { sessions, allowedOrigin } from "./rooms/session.js";
+import { attachRooms } from "./rooms/sockets.js";
 
 export function createApp() {
   const dictionary = loadWords();
@@ -19,9 +21,20 @@ export function createApp() {
   const app = express();
   app.disable("x-powered-by");
   const server = createServer(app);
+  const session = sessions();
+  app.get("/api/session", session.bootstrap);
   const io = new Server<ClientEvents, ServerEvents>(server, {
     maxHttpBufferSize: 4096,
+    allowRequest: (req, done) => done(null, allowedOrigin(req)),
   });
+  io.use((socket, next) =>
+    next(
+      session.identify(socket.request)
+        ? undefined
+        : new Error("Session required"),
+    ),
+  );
+  const registry = attachRooms(io, session.identify);
   io.on("connection", (socket) => {
     socket.on("sync", (...args) => {
       if (!args.length) socket.emit("ready", { serverTime: Date.now() });
@@ -30,7 +43,7 @@ export function createApp() {
   app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
   });
-  return { app, server, dictionary, pools };
+  return { app, server, dictionary, pools, io, registry };
 }
 export function listen(server: ReturnType<typeof createServer>) {
   const port = Number(process.env.PORT ?? 3000);

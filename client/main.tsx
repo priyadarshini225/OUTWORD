@@ -2,36 +2,15 @@ import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import { CircleHelp, Plus, LogIn, Users, ShieldCheck } from "lucide-react";
-import { io, type Socket } from "socket.io-client";
-import type { ClientEvents, ServerEvents } from "../shared/contracts";
+import { useRoom } from "./useRoom";
+import { Entry } from "./Entry";
+import { Lobby } from "./Lobby";
+import "./rooms.css";
 import { Guide } from "./Guide";
 import { Button } from "./ui";
 import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource/barlow-condensed/latin-900.css";
 import "./style.css";
-
-function Connection() {
-  const [status, set] = useState("Connecting");
-  useEffect(() => {
-    const socket: Socket<ServerEvents, ClientEvents> = io();
-    socket.on("connect", () => socket.emit("sync"));
-    socket.on("ready", () => set("Online"));
-    socket.on("disconnect", () => set("Reconnecting"));
-    socket.on("connect_error", () => set("Offline"));
-    return () => {
-      socket.disconnect();
-    };
-  }, []);
-  return (
-    <span
-      role="status"
-      className="connection"
-      data-online={status === "Online"}
-    >
-      {status}
-    </span>
-  );
-}
 
 function Arena() {
   return (
@@ -56,15 +35,59 @@ function Arena() {
   );
 }
 
-function Home() {
-  const [guide, show] = useState(location.hash === "#how-to-play");
-  useEffect(() => {
-    const navigate = () => show(location.hash === "#how-to-play");
-    window.addEventListener("hashchange", navigate);
-    return () => window.removeEventListener("hashchange", navigate);
-  }, []);
+function Landing() {
   return (
-    <div className="home">
+    <motion.main
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45 }}
+    >
+      <p className="eyebrow">Multiplayer word game</p>
+      <h1 aria-label="OUTWORD">
+        <span>OUT</span>
+        <span>WORD</span>
+      </h1>
+      <p className="tagline">Think fast. Find what others miss.</p>
+      <div className="actions">
+        <Button onClick={() => (location.hash = "create")} className="primary">
+          <Plus strokeWidth={3} />
+          Create Game
+        </Button>
+        <Button onClick={() => (location.hash = "join")}>
+          <LogIn />
+          Join Game
+        </Button>
+      </div>
+      <div className="details flex items-center justify-center gap-4">
+        <Users size={17} />
+        2–100 players
+        <b />
+        <ShieldCheck size={17} />
+        No sign-up
+      </div>
+    </motion.main>
+  );
+}
+function Home() {
+  const [route, navigate] = useState(location.hash);
+  const [guide, show] = useState(location.hash === "#how-to-play");
+  const { room, id, status, disabled, error, setError, send } = useRoom();
+  useEffect(() => {
+    const update = () => {
+      navigate(location.hash);
+      setError("");
+    };
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, [setError]);
+  useEffect(() => {
+    if (room) navigate("");
+  }, [room]);
+  const create = route === "#create";
+  const join = route === "#join" || route.startsWith("#join/");
+  const content = room || create || join;
+  return (
+    <div className={content ? "home interior" : "home"}>
       <Arena />
       <header className="flex items-center justify-between">
         <a href="#" className="brand flex items-center gap-2">
@@ -72,46 +95,61 @@ function Home() {
           OUTWORD
         </a>
         <div className="flex items-center gap-6">
-          <Connection />
-          <a className="help flex items-center gap-2" href="#how-to-play">
+          <span
+            role="status"
+            className="connection"
+            data-online={status === "Online"}
+          >
+            {status}
+          </span>
+          <button
+            className="help flex items-center gap-2"
+            onClick={() => show(true)}
+          >
             <CircleHelp size={18} />
             How to play
-          </a>
+          </button>
         </div>
       </header>
-      <motion.main
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45 }}
-      >
-        <p className="eyebrow">Multiplayer word game</p>
-        <h1 aria-label="OUTWORD">
-          <span>OUT</span>
-          <span>WORD</span>
-        </h1>
-        <p className="tagline">Think fast. Find what others miss.</p>
-        <div className="actions" title="Room controls unlock in Phase 2">
-          <Button disabled className="primary">
-            <Plus strokeWidth={3} />
-            Create Game
-          </Button>
-          <Button disabled>
-            <LogIn />
-            Join Game
-          </Button>
+      {error && (
+        <div role="alert" className="notice">
+          {error}
+          <button onClick={() => setError("")} aria-label="Dismiss">
+            ×
+          </button>
         </div>
-        <div className="details flex items-center justify-center gap-4">
-          <Users size={17} />
-          2–100 players
-          <b />
-          <ShieldCheck size={17} />
-          No sign-up
+      )}
+      {status === "Reconnecting" && (
+        <div role="alert" className="notice">
+          Connection lost. Reconnecting…
         </div>
-      </motion.main>
+      )}
+      {content ? (
+        <motion.main
+          className="workspace"
+          key={room?.code ?? route}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          {room ? (
+            <Lobby room={room} id={id} disabled={disabled} send={send} />
+          ) : (
+            <Entry
+              create={create}
+              code={route.slice(6, 12).toUpperCase()}
+              disabled={disabled}
+              send={send}
+            />
+          )}
+        </motion.main>
+      ) : (
+        <Landing />
+      )}
       {guide && (
         <Guide
           close={() => {
-            history.replaceState(null, "", location.pathname + location.search);
+            if (location.hash === "#how-to-play")
+              history.replaceState(null, "", "/");
             show(false);
           }}
         />
