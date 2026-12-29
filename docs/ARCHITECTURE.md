@@ -1,5 +1,25 @@
 # OUTWORD architecture
 
+## Phase 4 tournament lifecycle
+
+Match owns the shared clock and current group channels. Tournament owns stage history, player statistics, qualification eligibility and a single shuffled fallback order. No socket event accepts a score, group assignment or winner from a player. A new stage uses the existing balanced allocator, resets competitive units and exclusive counts, preserves the used-pattern set and increments difficulty up to Hard.
+
+At the last regular deadline each group ranks eligible players by exact stage units, then exclusive count. Its qualification decision is included with the normal 15-second results. Tied groups then compete simultaneously on fresh patterns for 30 seconds. Other groups retain their previous results while waiting. Only the tied leaders have sudden-death ledgers. Each ledger records the first accepted server timestamp. Equal sudden-death points are resolved by exclusive count, earliest valid word, then preassigned order. No valid word counts as an infinite timestamp. One more 15-second reveal shows the deciding rule and word breakdown. Tie-break points never change the regular stage totals. The resolved winner takes first place.
+
+A disconnect preserves answers and scores. The server excludes players offline for at least 60 seconds when deciding qualification. An explicit departure makes a player ineligible immediately. Before regrouping the server checks the announced qualifiers again and drops any forfeited seats without promoting previously eliminated players. A group with no qualifier contributes no seat. Zero remaining qualifiers ends the tournament without a champion. One wins without a one-player stage. If all sessions are gone the existing room cleanup releases the match after the recovery window.
+
+### Spectating and statistics
+
+The server keeps spectator choices separate from assignments. The `game:watch` event validates the group number and role and allows up to five requests per second per connection. It leaves the old group channel before joining the selected one. A spectator can resume the same selection on refresh. At a stage transition everyone is rebound before the next broadcast. Qualifiers receive their assigned group and everyone else initially follows Group 1. During a tie-break non-contenders may watch any group. Competitors cannot switch away from an active competition.
+
+The overview shares group membership, ties and outcomes, never live private answers. The final statistics include all completed rounds, including sudden death, and show stage reached, accepted words, exclusive words and best single-round points. Statistics are for display only. Home exits the completed room.
+
+### Phase 4 verification
+
+All 40 Vitest tests in five files passed. Ten tournament tests include 100 simulated competitors through 20, four and one group, multiple rounds per stage, difficulty progression, score resets, simultaneous tie-breaks, scoreless fallback, expired hosts, zero or one eligible qualifier, spectator subscriptions, reconnects and attempts by eliminated players to submit. The 100-player scenario exercises the engine in memory. Measuring capacity with 100 live clients remains a Phase 5 task.
+
+TypeScript, the production build and the authenticated WebSocket smoke test passed. Headless Chrome ran a real-time tournament on the local production build with six isolated player profiles and a spectator host. The host changed groups and checked the overview. Two winners advanced to a Medium final while eliminated players watched. The winner and host saw the same champion. A separate three-player game tied two leaders, kept the third player out of sudden death, and resolved equal sudden-death points and exclusive counts by the first valid submission. These checks used desktop Chrome, including a 375-pixel mobile viewport.
+
 ## Phase 3 round lifecycle
 
 The room registry freezes the connected roster and the game transport creates one Match per locked room. A match holds balanced group assignments, one server clock, the used pattern set and one Round per group. The game transport binds each peer to the public player ID from the authenticated registry. Neither the player ID nor the room code is accepted as authority in a word request.
@@ -24,7 +44,7 @@ The client estimates server clock offset from the midpoint of a sync round trip 
 | `game:words` | One socket receives its own accepted set on acceptance and reconnect. A spectator receives an empty list. |
 | `game:count` | The matching room and group receive only the round ID, player ID and new count. |
 
-The server rejects invalid roles, stale IDs, malformed input, mismatched patterns, unknown words and duplicates. A rolling five-attempt limit per second follows a competitor across reconnects. Leaving or losing a connection preserves the original answer sets for scoring. Explicit departure removes the socket's right to submit. Expiring the underlying room also drops its match. A spectating host watches the first group until group selection arrives in Phase 4.
+The server rejects invalid roles, stale IDs, malformed input, mismatched patterns, unknown words and duplicates. A rolling five-attempt limit per second follows a competitor across reconnects. Leaving or losing a connection preserves the original answer sets for scoring. Explicit departure removes the socket's right to submit. Expiring the underlying room also drops its match.
 
 ### Phase 3 verification
 

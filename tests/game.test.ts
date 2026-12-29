@@ -1,7 +1,12 @@
 import { it, expect, describe } from "vitest";
 import { allocate } from "../server/game/groups";
 import { scoreGroup, displayPoints } from "../server/game/scoring";
-import { qualify, advance, type Standing } from "../server/game/qualification";
+import {
+  qualify,
+  advance,
+  type Standing,
+  type SuddenScore,
+} from "../server/game/qualification";
 
 it("balances each roster without loss, mutation or duplicates", () => {
   for (let size = 2; size <= 100; size++) {
@@ -69,19 +74,27 @@ it("ranks score before exclusives and isolates tied leaders", () => {
   });
 });
 it("resolves sudden death by score, exclusive count, time, then preassigned order", () => {
-  for (const change of [{ units: 7000 }, { exclusive: 1 }, { firstAt: 2 }]) {
+  for (const [change, reason] of [
+    [{ units: 7000 }, "Sudden-death points"],
+    [{ exclusive: 1 }, "Exclusive words in sudden death"],
+    [{ firstAt: 2 }, "Earliest valid word"],
+  ] as const) {
     expect(
       qualify(
         [a, b],
         0,
-        new Map([
+        new Map<string, SuddenScore>([
           ["a", { ...a, ...change }],
           ["b", { ...b, firstAt: 3 }],
         ]),
       ),
-    ).toEqual(winner);
+    ).toEqual({ ...winner, reason });
   }
-  expect(qualify([a, b], 0, new Map())).toEqual({ kind: "winner", id: "b" });
+  expect(qualify([a, b], 0, new Map())).toEqual({
+    kind: "winner",
+    id: "b",
+    reason: "Preassigned tie-break order",
+  });
 });
 it("respects grace expiry and handles zero or one remaining qualifiers", () => {
   const offline = { ...a, disconnectedAt: 100 };

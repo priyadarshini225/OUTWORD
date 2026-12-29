@@ -14,6 +14,7 @@ import type { Controls } from "./useRoom";
 import { Tiles } from "./ui";
 import { Results } from "./Results";
 import "./game.css";
+import { TournamentBar } from "./Tournament";
 
 type PlayProps = Controls & {
   room: Lobby;
@@ -22,6 +23,7 @@ type PlayProps = Controls & {
   offset: number;
   words: string[];
   submit: (word: string) => Promise<WordReply>;
+  watch: (group: number) => void;
 };
 function useClock(game: GameView, offset: number) {
   const remaining = () =>
@@ -193,9 +195,11 @@ export function Gameplay(props: PlayProps) {
       <div className="match-meta">
         <span>Stage {game.stage}</span>
         <span>
-          Round {game.round} / {room.settings.rounds}
+          {game.sudden
+            ? "Sudden death"
+            : `Round ${game.round} / ${room.settings.rounds}`}
         </span>
-        <span>{room.settings.difficulty}</span>
+        <span>{game.overview[game.stage - 1].difficulty}</span>
         <button
           className="subtle"
           disabled={disabled}
@@ -211,6 +215,12 @@ export function Gameplay(props: PlayProps) {
           {game.phase === "complete" ? "Home" : "Leave"}
         </button>
       </div>
+      <TournamentBar
+        game={game}
+        id={id}
+        watch={props.watch}
+        disabled={disabled}
+      />
       {game.phase === "intro" ? (
         <div className="intro">
           <p className="eyebrow">{me ? "Your group" : "Spectating"}</p>

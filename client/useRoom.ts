@@ -142,7 +142,20 @@ export function useRoom() {
       return { error: "No confirmation. Check your accepted words." };
     }
   }
+  async function watch(group: number) {
+    const socket = peer.current;
+    if (!socket?.connected) return;
+    try {
+      const message = await socket
+        .timeout(4000)
+        .emitWithAck("game:watch", group);
+      if (message) setError(message);
+    } catch {
+      setError("Could not switch groups. Please try again.");
+    }
+  }
   return {
+    watch,
     game,
     submit,
     offset,

@@ -1,0 +1,196 @@
+.tour-bar,
+.tour-bar label,
+.performance,
+.stage-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tour-bar {
+  margin: -5px 0 16px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.tour-bar label {
+  font-size: 14px;
+  color: #79edff;
+  font-weight: 600;
+}
+.match select {
+  display: block;
+  max-width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #172858;
+  border: 1px solid #4d6db1;
+  color: white;
+  cursor: pointer;
+}
+.bracket {
+  max-height: 80dvh;
+  width: min(92%, 550px);
+  padding: 24px;
+}
+.bracket h4 {
+  color: var(--color-ice);
+  margin: 20px 0 6px;
+  font-weight: 700;
+}
+.bracket-row {
+  padding: 12px 0;
+  border-top: 1px solid #435a8f;
+  overflow-wrap: anywhere;
+}
+.bracket-row strong {
+  color: white;
+}
+.bracket-row p {
+  font-size: 15px;
+  color: #cddcff;
+  margin: 4px 0;
+}
+.stage-banner,
+.champion {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid #5f6bc6;
+  background:
+    radial-gradient(ellipse at 50% 0, #49309877, transparent),
+    linear-gradient(110deg, #142963, #14143c);
+  color: #eff6ff;
+}
+.stage-banner {
+  padding: 18px;
+  margin-bottom: 20px;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.stage-banner > svg,
+.champion svg {
+  color: #ffdc70;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 12px #ffb53e66);
+}
+.stage-banner p,
+.champion > p:last-child {
+  color: #c9dcff;
+  font-size: 15px;
+}
+.champion {
+  padding: 26px 18px;
+  text-align: center;
+}
+.champion svg {
+  margin: 0 auto 14px;
+}
+.workspace .champion h2 {
+  font-size: clamp(36px, 6vw, 64px);
+  font-weight: 700;
+  margin: 8px auto;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.04em;
+  text-shadow: 0 4px 0 #2d3598;
+}
+.performance {
+  padding: 18px 24px;
+  justify-content: space-between;
+  margin: 14px 0 24px;
+  text-align: center;
+}
+.performance label {
+  text-align: left;
+  color: #bbcbff;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+  max-width: 30%;
+}
+.performance select {
+  margin-top: 4px;
+  font-size: 16px;
+}
+.performance strong {
+  display: block;
+  font-size: 22px;
+}
+.breakdown + h3 {
+  margin-top: 20px;
+}
+.burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  mask-image: linear-gradient(
+    90deg,
+    black,
+    transparent 38%,
+    transparent 62%,
+    black
+  );
+}
+.burst i {
+  position: absolute;
+  top: -15%;
+  width: 6px;
+  height: 11px;
+  border-radius: 2px;
+  animation: fall 2.4s ease-in 2;
+}
+@keyframes fall {
+  from {
+    top: -18%;
+    transform: rotate(0);
+  }
+  to {
+    top: 110%;
+    transform: rotate(640deg);
+  }
+}
+@media (max-width: 720px) {
+  .tour-bar {
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .tour-bar .subtle,
+  .tour-bar label {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .tour-bar select {
+    max-width: 130px;
+  }
+  .performance {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .performance label {
+    grid-column: 1/-1;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .performance select {
+    max-width: 66%;
+  }
+  .stage-banner p {
+    font-size: 13px;
+  }
+  .champion .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+  }
+  .champion .eyebrow:before,
+  .champion .eyebrow:after {
+    display: none;
+  }
+}
+@media (max-height: 540px) {
+  .tour-bar {
+    margin: 0 0 6px;
+  }
+}

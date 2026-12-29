@@ -23,6 +23,7 @@ const reasons = {
 export class Round {
   private entries = new Map<string, Set<string>>();
   private attempts = new Map<string, number[]>();
+  private first = new Map<string, number>();
   private results?: ResultLine[];
   constructor(
     readonly roster: Competitor[],
@@ -57,7 +58,11 @@ export class Round {
     const result = validateWord(input, this.pattern, dictionary, accepted);
     if (result.error) return { error: reasons[result.error] };
     accepted.add(result.word);
+    if (accepted.size === 1) this.first.set(id, now);
     return { word: result.word };
+  }
+  firstAt(id: string) {
+    return this.first.get(id);
   }
   finish() {
     if (this.results) return this.results;

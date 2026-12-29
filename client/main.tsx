@@ -82,6 +82,7 @@ function Home() {
     send,
     game,
     submit,
+    watch,
     words,
     offset,
   } = useRoom();
@@ -150,7 +151,17 @@ function Home() {
         >
           {room && game ? (
             <Gameplay
-              {...{ room, game, id, submit, words, send, disabled, offset }}
+              {...{
+                room,
+                game,
+                id,
+                submit,
+                words,
+                send,
+                disabled,
+                offset,
+                watch,
+              }}
             />
           ) : room ? (
             <Lobby room={room} id={id} disabled={disabled} send={send} />

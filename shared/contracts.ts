@@ -32,6 +32,7 @@ export interface ServerEvents {
   "room:exit": (reason: string) => void;
 }
 export interface ClientEvents {
+  "game:watch": (group: number, reply: (error: string | null) => void) => void;
   "word:submit": (
     input: { roundId: string; word: string },
     reply: (result: WordReply) => void,
@@ -54,7 +55,35 @@ export interface ResultLine extends PlayerLine {
   points: string;
   answers: { word: string; shared: number; points: string }[];
 }
+export interface GroupSummary {
+  members: { id: string; name: string }[];
+  winner?: string;
+  reason?: string;
+  tied?: string[];
+  empty?: boolean;
+}
+export interface StageSummary {
+  stage: number;
+  difficulty: Difficulty;
+  groups: GroupSummary[];
+}
+export interface Performance {
+  id: string;
+  name: string;
+  stage: number;
+  words: number;
+  exclusive: number;
+  best: string;
+}
 interface Frame {
+  overview: StageSummary[];
+  sudden: boolean;
+  waiting: boolean;
+  champion?: string;
+  statistics?: Performance[];
+  duel?: ResultLine[];
+  duelPattern?: string;
+  nextDifficulty?: Difficulty;
   stage: number;
   round: number;
   roundId: string;

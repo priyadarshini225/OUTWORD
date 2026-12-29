@@ -40,7 +40,17 @@ export function qualify(
       a.fallbackRank - b.fallbackRank
     );
   });
-  return { kind: "winner", id: tied[0].id } as const;
+  const best = score(tied[0].id),
+    second = score(tied[1].id);
+  const reason =
+    best.units !== second.units
+      ? "Sudden-death points"
+      : best.exclusive !== second.exclusive
+        ? "Exclusive words in sudden death"
+        : best.firstAt !== second.firstAt
+          ? "Earliest valid word"
+          : "Preassigned tie-break order";
+  return { kind: "winner", id: tied[0].id, reason } as const;
 }
 export function advance(winners: readonly string[]) {
   if (!winners.length) return { kind: "ended" } as const;

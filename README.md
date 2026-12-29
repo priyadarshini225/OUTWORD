@@ -2,7 +2,7 @@
 
 **Think fast. Find what others miss.**
 
-OUTWORD is a browser word game for short team tournaments. Phase 3 of 5 supports live lobbies and a playable stage of one to five timed rounds. Each group gets a separate scoreboard. The current release stops at group standings. Qualification, sudden death, regrouping and the champion screen belong to Phase 4.
+OUTWORD is a browser word game for short team tournaments. Phase 4 of 5 supports real-time play from the invitation lobby through qualifying stages, sudden death and the championship. Eliminated players can follow the remaining groups.
 
 ## Run locally
 
@@ -15,15 +15,16 @@ npm run dev
 
 Open [the local app](http://localhost:3000). Check for the green connection indicator and open **How to play**. Escape or Got it closes the guide. Vite runs as middleware on the same HTTP server as Socket.IO. No database, API key or dictionary download is needed.
 
-## Play a stage
+## Play a tournament
 
 1. Choose Create Game. Set a nickname, maximum players (2–100), rounds per stage (1–5), seconds per round (60–120), difficulty and role. A host who plays uses one seat. Spectating hosts need two other players.
 2. Copy the invitation or use the six-character code in a separate browser profile or private window. Tabs sharing cookies represent the same participant. Opening a second tab transfers the active connection.
 3. For phones on the same network, open the host page using the computer's reachable LAN address before sharing the QR. A localhost invitation only works on the same computer. If clipboard access is unavailable, select and copy the link shown.
 4. Refresh either page. Check that names, host authority and room code stay the same. A disconnected lobby participant retains a seat for 60 seconds. Leaving explicitly releases it immediately. A departing host passes control to the earliest connected participant.
-5. Start Game requires at least two connected competitors, releases offline lobby seats and closes competitive entry. The server shuffles players into balanced groups and gives everyone five seconds to see their group. A spectating host can follow Group 1.
+5. Start Game requires at least two connected competitors, releases offline lobby seats and closes competitive entry. The server shuffles players into balanced groups and gives everyone five seconds to see their group. Choose Tournament to see the group lineups and earlier winners. Spectators can select which live group to watch.
 6. Submit matching words with Enter or the arrow. Only your own words and group counts appear during play. For a quick check, have both players submit the same answer, then have one player add another valid word. Refresh mid-round to verify that the timer continues and accepted words return.
-7. When time expires, expect 50 points each for the shared answer and 100 more for the unique answer. Check the word breakdown. After 15 seconds the next round begins automatically, or the group standings remain on screen if this was the last round. Home returns to the landing page. Leaving manually during a game forfeits access to that match, while a network disconnect allows recovery.
+7. When time expires, expect 50 points each for the shared answer and 100 more for the unique answer. After 15 seconds play continues automatically. The final round of each stage also announces the group outcome during those 15 seconds.
+8. For a multi-stage demo, use six competitors and one 60-second round per stage. The two groups of three each send one winner into a two-player final. Remaining players become spectators. On the results screen, choose a name in Player stats to review individual performance. Home exits the completed match.
 
 Set `COOKIE_SECURE=true` on HTTPS deployments and preserve the external Host header through the reverse proxy. The default supports local HTTP. Room state and the signing key live in one Node process and disappear on restart.
 
@@ -43,7 +44,11 @@ For a single persistent Node service install with `npm ci` including dev depende
 
 ## Rules
 
-Match revealed letters and length. GAME and CAKE both fit `_A_E`. A player may use each word once in a round. Invalid guesses cost nothing. The server accepts at most five attempts per player in a rolling second. Each word splits 100 points among its submitters in that group. Totals accumulate across rounds within the stage. Standings use exact totals, then exclusive word counts. Players still tied share a rank in this release.
+Match revealed letters and length. GAME and CAKE both fit `_A_E`. A player may use each word once in a round. Invalid guesses cost nothing. The server accepts at most five attempts per player in a rolling second. Each word splits 100 points among its submitters in that group. Totals accumulate within the stage and reset on regrouping. Difficulty rises one level per stage up to Hard.
+
+Each group advances its highest eligible scorer. Equal scores go to the player with more exclusive words across the stage. If the lead is still tied, only the tied players play a fresh 30-second pattern. The server compares sudden-death points, sudden-death exclusive words, earliest valid submission and finally a fixed random order assigned before play. The score table retains regular stage points. The group winner label and tie-break breakdown show who advances.
+
+An explicit departure forfeits eligibility immediately. A network disconnect preserves submissions and grants 60 seconds of qualification grace. A group with no eligible winner sends nobody. One remaining qualifier wins immediately without a one-player group. Zero qualifiers ends play without a champion.
 
 ## Local dictionary and licensing
 
@@ -58,5 +63,5 @@ See [architecture and verification notes](docs/ARCHITECTURE.md) for algorithms, 
 1. Foundation, dictionary and game algorithms — complete.
 2. Rooms, lobby, invitation links, QR codes and sessions — implemented.
 3. Timed gameplay, private submissions and results — implemented.
-4. Tournament progression, spectators and champions.
+4. Tournament progression, spectators and champions — implemented.
 5. Polish, browser and load testing, deployment and publication.

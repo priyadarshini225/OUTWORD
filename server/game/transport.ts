@@ -16,14 +16,23 @@ export function games(
   const matches = new Map<string, Match>();
   // Bind a socket to an identity only via the authenticated room registry.
   const seats = new Map<Peer, { code: string; id: string }>();
+  function subscribe(peer: Peer, code: string, group: number) {
+    const target = channel(code, group);
+    for (const room of peer.rooms)
+      if (room.startsWith("match:") && room !== target) peer.leave(room);
+    peer.join(target);
+  }
   function restore(peer: Peer, code: string, id: string, match: Match) {
     const group = match.groupFor(id);
-    peer.join(channel(code, group));
+    subscribe(peer, code, group);
     peer.emit("game:state", match.view(group));
     peer.emit("game:words", match.own(id));
   }
   function advance(code: string, match: Match) {
     if (!match.advance()) return;
+    // Rebind everyone before broadcasting, including players eliminated by this transition.
+    for (const [peer, seat] of seats)
+      if (seat.code === code) subscribe(peer, code, match.groupFor(seat.id));
     for (let group = 0; group < match.size; group++) {
       io.to(channel(code, group)).emit("game:state", match.view(group));
     }
@@ -43,6 +52,22 @@ export function games(
   }
   io.on("connection", (peer) => {
     peer.on("disconnect", () => detach(peer));
+    let switches: number[] = [];
+    peer.on("game:watch", (group, reply) => {
+      if (typeof reply !== "function") return;
+      const now = resources.now();
+      switches = switches.filter((t) => now - t < 1000);
+      if (switches.length >= 5)
+        return reply("Slow down before switching groups.");
+      switches.push(now);
+      const seat = seats.get(peer);
+      const match = seat && matches.get(seat.code);
+      if (!seat || !match) return reply("No active game.");
+      advance(seat.code, match);
+      const error = match.watch(seat.id, group);
+      if (!error) restore(peer, seat.code, seat.id, match);
+      reply(error);
+    });
     peer.on("word:submit", (input, reply) => {
       if (typeof reply !== "function") return;
       const seat = seats.get(peer);
@@ -74,7 +99,13 @@ export function games(
       }
     },
     update(room: Lobby) {
-      if (!room.locked || matches.has(room.code)) return;
+      if (!room.locked) return;
+      const current = matches.get(room.code);
+      if (current) {
+        advance(room.code, current);
+        current.presence(room);
+        return;
+      }
       const match = new Match(room, resources);
       matches.set(room.code, match);
       for (const [peer, seat] of seats)

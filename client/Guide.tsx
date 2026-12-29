@@ -33,8 +33,13 @@ export function Guide({ close }: { close: () => void }) {
         <li>
           <strong>3. Win your group</strong>Answers appear when time runs out.
           Lead your group across the stage to advance. Ties go to the most
-          exclusive words, then sudden death. Scores reset each stage. Win the
-          final to become champion.
+          exclusive words, then 30 seconds of sudden death. Scores reset each
+          stage. Win the final to become champion.
+        </li>
+        <li>
+          <strong>4. Break a tie</strong>Sudden death compares points, then
+          exclusive words, then the earliest valid answer. A random order fixed
+          before play settles any remaining tie.
         </li>
       </ol>
       <Button className="primary w-full" onClick={close}>
