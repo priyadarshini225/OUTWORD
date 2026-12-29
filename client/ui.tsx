@@ -17,7 +17,7 @@ export function Tiles({ pattern }: { pattern: string }) {
       aria-label={pattern.replaceAll("_", " blank ")}
     >
       {[...pattern].map((letter, i) => (
-        <span key={i} className="tile">
+        <span key={i} className={letter === "_" ? "tile blank" : "tile"}>
           {letter}
         </span>
       ))}

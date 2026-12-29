@@ -1,5 +1,37 @@
 # OUTWORD architecture
 
+## Phase 3 round lifecycle
+
+The room registry freezes the connected roster and the game transport creates one Match per locked room. A match holds balanced group assignments, one server clock, the used pattern set and one Round per group. The game transport binds each peer to the public player ID from the authenticated registry. Neither the player ID nor the room code is accepted as authority in a word request.
+
+| State | Server transition |
+| --- | --- |
+| Intro | Show group members for five seconds, keeping the first pattern private |
+| Active | Accept words until the shared 60–120 second deadline |
+| Results | Finalize each group once and display the breakdown for 15 seconds |
+| Complete | Keep standings available for inspection after the configured last round |
+
+One 100 ms server interval checks matches. Every submission also checks the deadline independently. A late interval cannot extend the submission window. Each transition uses the previous deadline as its base. The state machine can cross several boundaries after a delay without scoring twice. Each new round gets a fresh random ID and new Sets. Competitor totals and exclusive counts carry forward. Repeated reads of the results use the cached breakdown.
+
+The client estimates server clock offset from the midpoint of a sync round trip on connection and every 15 seconds. It renders a local countdown. Network delay can affect the display and a guess must reach the server before expiry. No browser timestamps enter scoring.
+
+### Event visibility
+
+| Event | Scope and contents |
+| --- | --- |
+| `word:submit` | Client sends a round ID and word. Only that socket receives the acknowledgement. |
+| `game:state` | Group snapshot on a phase transition or private restore on connection. Active snapshots contain the pattern, counts and completed stage points. Results include all submitted words, split counts, per-word values and rankings. |
+| `game:words` | One socket receives its own accepted set on acceptance and reconnect. A spectator receives an empty list. |
+| `game:count` | The matching room and group receive only the round ID, player ID and new count. |
+
+The server rejects invalid roles, stale IDs, malformed input, mismatched patterns, unknown words and duplicates. A rolling five-attempt limit per second follows a competitor across reconnects. Leaving or losing a connection preserves the original answer sets for scoring. Explicit departure removes the socket's right to submit. Expiring the underlying room also drops its match. A spectating host watches the first group until group selection arrives in Phase 4.
+
+### Phase 3 verification
+
+Vitest passed 30 tests in four files. The seven new gameplay tests cover real authenticated sockets and a controllable server clock. They check privacy before and after reconnect, malformed submissions, concurrent scoring, attempt limits, exact deadline enforcement, delayed scheduler execution, automatic transitions, departure, staggered rooms and seven players across two groups. Type checking, production build and the authenticated WebSocket smoke test passed. Full tournament progression and a 100-player load test remain outside this phase.
+
+Headless Chrome used separate host and guest profiles to play a one-round Hard game on the development server and a two-round Easy game from the production build. The production run used real 60-second rounds and 15-second results periods. Both players scored 150.00 in round one, then an exclusive word brought the guest to 250.00. The checks covered keyboard and button submission, duplicate feedback, refresh, private word recovery, a fresh second pattern, word-count reset, cumulative scoring and return home. Desktop and mobile widths included 1280, 375 and 320 pixels. A reduced viewport simulated keyboard space. Physical keyboard behavior on phones has not been verified.
+
 ## Phase 2 lifecycle
 
 The browser first requests `GET /api/session`. The server sets a signed, random, HTTP-only SameSite Strict session cookie. HTTPS mode adds Secure and a host-only cookie prefix. The server checks the cookie at socket connection and rejects mismatched browser origins. A separate public UUID identifies each participant in the lobby. No cookie or private membership key appears in the shared view or invitation. Cookies represent browser profiles, so removing a user cannot block a new profile or device.
@@ -8,7 +40,7 @@ The typed `room:command` event accepts create, join, kick, leave or start. A run
 
 Registry maps link codes and sessions to rooms. Socket.IO channels isolate snapshots by room code. Only the joining socket receives its public identity. The newest socket replaces an older connection before its disconnect handler can mark the new connection offline. Refresh and retry restore the authoritative snapshot. Clients retry with a bounded backoff.
 
-Before launch, disconnected seats expire after 60 seconds. A one-second sweep and a check at connection time enforce expiry. Explicit departure triggers immediate removal. Host transfer prefers the longest-standing connected participant. Empty rooms are discarded. Start freezes connected participants only, requires two competitors, and rejects new joins. Locked rosters remain available for reconnection until everyone has been offline for the grace period or leaves. Phase 3 will attach the match lifecycle at that boundary. No timers or simulated matches run in the lobby.
+Before launch, disconnected seats expire after 60 seconds. A one-second sweep and a check at connection time enforce expiry. Explicit departure triggers immediate removal. Host transfer prefers the longest-standing connected participant. Empty rooms are discarded. Start freezes connected participants only, requires two competitors, and rejects new joins. Locked rosters remain available for reconnection until everyone has been offline for the grace period or leaves.
 
 ## Phase 2 verification
 

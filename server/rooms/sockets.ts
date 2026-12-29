@@ -3,23 +3,31 @@ import type { ClientEvents, ServerEvents } from "../../shared/contracts.js";
 import { Registry } from "./registry.js";
 import { LobbyError, parseCommand } from "./validation.js";
 import type { sessions } from "./session.js";
+import type { games } from "../game/transport.js";
 
 export function attachRooms(
   io: Server<ClientEvents, ServerEvents>,
   identify: ReturnType<typeof sessions>["identify"],
+  game: ReturnType<typeof games>,
 ) {
   const active = new Map<string, Socket<ClientEvents, ServerEvents>>();
   const channel = (code: string) => "lobby:" + code;
   const registry = new Registry({
-    update: (lobby) => io.to(channel(lobby.code)).emit("room:state", lobby),
+    close: game.close,
+    update: (lobby) => {
+      io.to(channel(lobby.code)).emit("room:state", lobby);
+      game.update(lobby);
+    },
     enter: (session, code, id) => {
       const peer = active.get(session);
       peer?.join(channel(code));
       peer?.emit("room:identity", id);
+      if (peer) game.enter(peer, code, id);
     },
     exit: (session, code, reason) => {
       const peer = active.get(session);
       peer?.leave(channel(code));
+      if (peer) game.detach(peer);
       peer?.emit("room:exit", reason);
     },
   });

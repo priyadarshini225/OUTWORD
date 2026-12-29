@@ -5,6 +5,7 @@ import { CircleHelp, Plus, LogIn, Users, ShieldCheck } from "lucide-react";
 import { useRoom } from "./useRoom";
 import { Entry } from "./Entry";
 import { Lobby } from "./Lobby";
+import { Gameplay } from "./Gameplay";
 import "./rooms.css";
 import { Guide } from "./Guide";
 import { Button } from "./ui";
@@ -71,7 +72,19 @@ function Landing() {
 function Home() {
   const [route, navigate] = useState(location.hash);
   const [guide, show] = useState(location.hash === "#how-to-play");
-  const { room, id, status, disabled, error, setError, send } = useRoom();
+  const {
+    room,
+    id,
+    status,
+    disabled,
+    error,
+    setError,
+    send,
+    game,
+    submit,
+    words,
+    offset,
+  } = useRoom();
   useEffect(() => {
     const update = () => {
       navigate(location.hash);
@@ -87,7 +100,11 @@ function Home() {
   const join = route === "#join" || route.startsWith("#join/");
   const content = room || create || join;
   return (
-    <div className={content ? "home interior" : "home"}>
+    <div
+      className={
+        game ? "home interior playing" : content ? "home interior" : "home"
+      }
+    >
       <Arena />
       <header className="flex items-center justify-between">
         <a href="#" className="brand flex items-center gap-2">
@@ -131,7 +148,11 @@ function Home() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          {room ? (
+          {room && game ? (
+            <Gameplay
+              {...{ room, game, id, submit, words, send, disabled, offset }}
+            />
+          ) : room ? (
             <Lobby room={room} id={id} disabled={disabled} send={send} />
           ) : (
             <Entry

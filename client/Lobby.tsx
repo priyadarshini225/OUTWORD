@@ -8,7 +8,6 @@ import {
   Play,
   UserMinus,
   Users,
-  LockKeyhole,
 } from "lucide-react";
 import { Button } from "./ui";
 import type { Lobby as State } from "../shared/contracts";
@@ -81,15 +80,7 @@ export function Lobby({
         round
       </p>
       <div className="lobby-grid">
-        {locked ? (
-          <div className="panel invitation">
-            <LockKeyhole size={42} />
-            <h3>Game started</h3>
-            <p>The roster is locked. Gameplay arrives in Phase 3.</p>
-          </div>
-        ) : (
-          <Invite code={room.code} />
-        )}
+        {!locked && <Invite code={room.code} />}
         <section className="panel roster">
           <h3>
             <Users size={21} /> Players{" "}

@@ -7,7 +7,8 @@ import { buildPool } from "./dictionary/patterns.js";
 import { sessions, allowedOrigin } from "./rooms/session.js";
 import { attachRooms } from "./rooms/sockets.js";
 
-export function createApp() {
+import { games } from "./game/transport.js";
+export function createApp(now: () => number = Date.now) {
   const dictionary = loadWords();
   const pools = {
     Easy: buildPool(dictionary, "Easy"),
@@ -34,16 +35,17 @@ export function createApp() {
         : new Error("Session required"),
     ),
   );
-  const registry = attachRooms(io, session.identify);
+  const game = games(io, { dictionary, pools, now });
+  const registry = attachRooms(io, session.identify, game);
   io.on("connection", (socket) => {
     socket.on("sync", (...args) => {
-      if (!args.length) socket.emit("ready", { serverTime: Date.now() });
+      if (!args.length) socket.emit("ready", { serverTime: now() });
     });
   });
   app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
   });
-  return { app, server, dictionary, pools, io, registry };
+  return { app, server, dictionary, pools, io, registry, game };
 }
 export function listen(server: ReturnType<typeof createServer>) {
   const port = Number(process.env.PORT ?? 3000);

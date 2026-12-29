@@ -4,6 +4,7 @@ export const rules = {
   defaultRounds: 3,
   duration: [60, 120],
   groupSize: 5,
+  introSeconds: 5,
   resultsSeconds: 15,
   suddenSeconds: 30,
   graceSeconds: 60,
@@ -18,18 +19,55 @@ export interface GameSettings {
   playingHost: boolean;
 }
 export interface ServerEvents {
+  "game:state": (view: GameView) => void;
+  "game:count": (update: {
+    roundId: string;
+    id: string;
+    count: number;
+  }) => void;
+  "game:words": (own: { roundId: string; words: string[] }) => void;
   ready: (state: { serverTime: number }) => void;
   "room:state": (room: Lobby) => void;
   "room:identity": (id: string) => void;
   "room:exit": (reason: string) => void;
 }
 export interface ClientEvents {
+  "word:submit": (
+    input: { roundId: string; word: string },
+    reply: (result: WordReply) => void,
+  ) => void;
   sync: () => void;
   "room:command": (
     command: Command,
     reply: (error: string | null) => void,
   ) => void;
 }
+export type WordReply = { word: string } | { error: string };
+export interface PlayerLine {
+  id: string;
+  name: string;
+  count: number;
+  total: string;
+}
+export interface ResultLine extends PlayerLine {
+  rank: number;
+  points: string;
+  answers: { word: string; shared: number; points: string }[];
+}
+interface Frame {
+  stage: number;
+  round: number;
+  roundId: string;
+  group: number;
+  deadline: number;
+  startedAt: number;
+}
+export type GameView = Frame &
+  (
+    | { phase: "intro"; players: PlayerLine[] }
+    | { phase: "active"; pattern: string; players: PlayerLine[] }
+    | { phase: "results" | "complete"; pattern: string; players: ResultLine[] }
+  );
 export type Command =
   | { type: "create"; name: string; settings: GameSettings }
   | { type: "join"; name: string; code: string }

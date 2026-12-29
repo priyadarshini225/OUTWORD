@@ -25,6 +25,7 @@ interface Room {
   removed: Set<string>;
 }
 interface Delivery {
+  close: (code: string) => void;
   update: (lobby: Lobby) => void;
   enter: (session: string, code: string, id: string) => void;
   exit: (session: string, code: string, reason: string) => void;
@@ -79,6 +80,7 @@ export class Registry {
     this.delivery.exit(member.session, room.code, reason);
     if (!room.members.size) {
       this.rooms.delete(room.code);
+      this.delivery.close(room.code);
       return;
     }
     if (member.id === room.hostId) {
