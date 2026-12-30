@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import { CircleHelp, Plus, LogIn, Users, ShieldCheck } from "lucide-react";
 import { useRoom } from "./useRoom";
@@ -8,6 +8,8 @@ import { Lobby } from "./Lobby";
 import { Gameplay } from "./Gameplay";
 import "./rooms.css";
 import { Guide } from "./Guide";
+import { Playbook } from "./Playbook";
+import { ChevronsDown } from "lucide-react";
 import { Button } from "./ui";
 import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource/barlow-condensed/latin-900.css";
@@ -101,97 +103,139 @@ function Home() {
   const create = route === "#create";
   const join = route === "#join" || route.startsWith("#join/");
   const content = room || create || join;
+  useLayoutEffect(() => {
+    if (create || join) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [create, join]);
   return (
-    <div
-      className={
-        game ? "home interior playing" : create && !room ? "home interior setting-up" : content ? "home interior" : "home"
-      }
-    >
-      <Arena />
-      <header className="flex items-center justify-between">
-        <a href="#" className="brand flex items-center gap-2">
-          <img src="/bolt.svg" alt="" width="40" />
-          OUTWORD
-        </a>
-        <div className="flex items-center gap-6">
-          <span
-            role="status"
-            className="connection"
-            data-online={status === "Online"}
+    <>
+      <div
+        id="top"
+        className={
+          game
+            ? "home interior playing"
+            : create && !room
+              ? "home interior setting-up"
+              : content
+                ? "home interior"
+                : "home"
+        }
+      >
+        <Arena />
+        <header className="flex items-center justify-between">
+          <a href="#" className="brand flex items-center gap-2">
+            <img src="/bolt.svg" alt="" width="40" />
+            OUTWORD
+          </a>
+          <div className="flex items-center gap-6">
+            <span
+              role="status"
+              className="connection"
+              data-online={status === "Online"}
+            >
+              {status}
+            </span>
+            <button
+              className="help flex items-center gap-2"
+              onClick={() => show(true)}
+            >
+              <CircleHelp size={18} />
+              How to play
+            </button>
+          </div>
+        </header>
+        {status === "Inactive" ? (
+          <div role="alert" className="notice">
+            Active in another tab.
+            <button className="resume" onClick={() => location.reload()}>
+              Use this tab
+            </button>
+          </div>
+        ) : (
+          error &&
+          status !== "Reconnecting" && (
+            <div role="alert" className="notice">
+              {error}
+              <button onClick={() => setError("")} aria-label="Dismiss">
+                ×
+              </button>
+            </div>
+          )
+        )}
+        {status === "Reconnecting" && (
+          <div role="alert" className="notice">
+            Connection lost. Reconnecting…
+          </div>
+        )}
+        {content ? (
+          <motion.main
+            className="workspace"
+            aria-label={
+              game
+                ? "Tournament game"
+                : room
+                  ? "Room lobby"
+                  : create
+                    ? "Create game"
+                    : "Join game"
+            }
+            key={room?.code ?? route}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
           >
-            {status}
-          </span>
-          <button
-            className="help flex items-center gap-2"
-            onClick={() => show(true)}
-          >
-            <CircleHelp size={18} />
-            How to play
-          </button>
-        </div>
-      </header>
-      {status==='Inactive' ? <div role="alert" className="notice">
-        Active in another tab.<button className="resume" onClick={()=>location.reload()}>Use this tab</button>
-      </div> : error && status!=='Reconnecting' && (
-        <div role="alert" className="notice">
-          {error}
-          <button onClick={() => setError("")} aria-label="Dismiss">
-            ×
-          </button>
-        </div>
-      )}
-      {status === "Reconnecting" && (
-        <div role="alert" className="notice">
-          Connection lost. Reconnecting…
-        </div>
-      )}
-      {content ? (
-        <motion.main
-          className="workspace"
-          aria-label={game?'Tournament game':room?'Room lobby':create?'Create game':'Join game'}
-          key={room?.code ?? route}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <h1 className="sr-only">{game?'OUTWORD tournament':room?'Room lobby':create?'Create game':'Join game'}</h1>
-          {room && game ? (
-            <Gameplay
-              {...{
-                room,
-                game,
-                id,
-                submit,
-                words,
-                send,
-                disabled,
-                offset,
-                watch,
-              }}
-            />
-          ) : room ? (
-            <Lobby room={room} id={id} disabled={disabled} send={send} />
-          ) : (
-            <Entry
-              create={create}
-              code={route.slice(6, 12).toUpperCase()}
-              disabled={disabled}
-              send={send}
-            />
-          )}
-        </motion.main>
-      ) : (
-        <Landing />
-      )}
-      {guide && (
-        <Guide
-          close={() => {
-            if (location.hash === "#how-to-play")
-              history.replaceState(null, "", "/");
-            show(false);
-          }}
-        />
-      )}
-    </div>
+            <h1 className="sr-only">
+              {game
+                ? "OUTWORD tournament"
+                : room
+                  ? "Room lobby"
+                  : create
+                    ? "Create game"
+                    : "Join game"}
+            </h1>
+            {room && game ? (
+              <Gameplay
+                {...{
+                  room,
+                  game,
+                  id,
+                  submit,
+                  words,
+                  send,
+                  disabled,
+                  offset,
+                  watch,
+                }}
+              />
+            ) : room ? (
+              <Lobby room={room} id={id} disabled={disabled} send={send} />
+            ) : (
+              <Entry
+                create={create}
+                code={route.slice(6, 12).toUpperCase()}
+                disabled={disabled}
+                send={send}
+              />
+            )}
+          </motion.main>
+        ) : (
+          <>
+            <Landing />
+            <a className="explore" href="#learn">
+              Explore the game <ChevronsDown size={18} />
+            </a>
+          </>
+        )}
+        {guide && (
+          <Guide
+            close={() => {
+              if (location.hash === "#how-to-play")
+                history.replaceState(null, "", "/");
+              show(false);
+            }}
+          />
+        )}
+      </div>
+      {!content && <Playbook />}
+    </>
   );
 }
 createRoot(document.getElementById("root")!).render(

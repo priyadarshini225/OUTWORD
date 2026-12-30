@@ -81,8 +81,51 @@ try {
     guest = await profile(375),
     observer = await profile(320);
   await host.goto(url);
-  await check(host, "landing");
-  await host.getByText("How to play").click();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [768, 1024],
+    [1024, 768],
+    [1280, 820],
+  ]) {
+    await host.setViewportSize({ width, height });
+    await host.locator(".explore").click();
+    await host.locator(".answer-options button").last().click();
+    assert.equal(
+      await host
+        .locator(".demo-tiles b")
+        .allTextContents()
+        .then((v) => v.join("")),
+      "MAZE",
+    );
+    await host.locator(".answer-options button").last().click();
+    await host.locator(".game-footer").scrollIntoViewIfNeeded();
+    assert(
+      await host.evaluate(
+        () =>
+          window.scrollY > innerHeight &&
+          document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    for (const link of ["scoring", "tournament", "learn", "top"]) {
+      await host
+        .locator('.game-footer a[href="#' + link + '"]')
+        .last()
+        .click();
+      await host.waitForFunction(
+        (id) =>
+          Math.abs(document.getElementById(id).getBoundingClientRect().top) <
+            2 ||
+          (id !== "top" &&
+            document.getElementById(id).getBoundingClientRect().top >= 0 &&
+            document.getElementById(id).getBoundingClientRect().bottom <=
+              innerHeight),
+        link,
+      );
+    }
+    await check(host, "landing-" + width);
+  }
+  await host.getByRole("button", { name: "How to play" }).click();
   await check(host, "guide");
   await host.keyboard.press("Escape");
   await host.getByText("Create Game").click();
