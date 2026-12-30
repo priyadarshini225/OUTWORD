@@ -9,7 +9,8 @@ import { Gameplay } from "./Gameplay";
 import "./rooms.css";
 import { Guide } from "./Guide";
 import { Playbook } from "./Playbook";
-import { ChevronsDown } from "lucide-react";
+import { ChevronsDown, Volume2, VolumeX } from "lucide-react";
+import { useSound } from "./useSound";
 import { Button } from "./ui";
 import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource/barlow-condensed/latin-900.css";
@@ -90,6 +91,7 @@ function Home() {
     words,
     offset,
   } = useRoom();
+  const { muted, toggle } = useSound(room, game, id, status === "Online");
   useEffect(() => {
     const update = () => {
       navigate(location.hash);
@@ -136,11 +138,21 @@ function Home() {
               {status}
             </span>
             <button
+              className="sound-toggle"
+              type="button"
+              onClick={toggle}
+              aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
+              title={muted ? "Unmute sound effects" : "Mute sound effects"}
+            >
+              {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
+            </button>
+            <button
+              aria-label="How to play"
               className="help flex items-center gap-2"
               onClick={() => show(true)}
             >
               <CircleHelp size={18} />
-              How to play
+              <span>How to play</span>
             </button>
           </div>
         </header>

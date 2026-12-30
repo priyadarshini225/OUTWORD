@@ -14,6 +14,7 @@ service.server.listen(0, "127.0.0.1");
 await once(service.server, "listening");
 const url = "http://127.0.0.1:" + service.server.address().port + "/";
 const errors = [];
+const realClock = process.env.REALTIME_AUDIO === "1";
 let browser;
 function advance(seconds) {
   offset += seconds * 1000;
@@ -25,6 +26,46 @@ async function profile(width) {
     reducedMotion: "reduce",
   });
   page.on("pageerror", (e) => errors.push(e.message));
+  // Observe actual Web Audio decoding and scheduling without replacing playback.
+  await page.addInitScript(() => {
+    const files = new WeakMap();
+    const arrayBuffer = Response.prototype.arrayBuffer;
+    Response.prototype.arrayBuffer = async function () {
+      const bytes = await arrayBuffer.call(this);
+      if (this.url.includes("/sounds/"))
+        files.set(bytes, this.url.split("/").pop().split(".")[0]);
+      return bytes;
+    };
+    const decode = AudioContext.prototype.decodeAudioData;
+    const start = AudioBufferSourceNode.prototype.start;
+    const stop = AudioBufferSourceNode.prototype.stop;
+    const sources = new WeakMap();
+    window.clips = [];
+    window.decoded = [];
+    AudioContext.prototype.decodeAudioData = async function (data) {
+      const buffer = await decode.call(this, data);
+      const cue = files.get(data);
+      files.set(buffer, cue);
+      window.decoded.push(cue);
+      return buffer;
+    };
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      start.apply(this, args);
+      const clip = {
+        cue: files.get(this.buffer),
+        at: args[0],
+        duration: this.buffer.duration,
+        stoppedAt: undefined,
+      };
+      sources.set(this, clip);
+      window.clips.push(clip);
+    };
+    AudioBufferSourceNode.prototype.stop = function (...args) {
+      const clip = sources.get(this);
+      if (clip) clip.stoppedAt = this.context.currentTime;
+      return stop.apply(this, args);
+    };
+  });
   page.setDefaultTimeout(10000);
   return page;
 }
@@ -81,6 +122,18 @@ try {
     guest = await profile(375),
     observer = await profile(320);
   await host.goto(url);
+  await host.locator(".sound-toggle").waitFor();
+  assert.deepEqual(await host.evaluate(() => window.clips), []);
+  await host
+    .getByRole("button", { name: "Mute sound effects", exact: true })
+    .click();
+  await host.reload();
+  await host.getByRole("button", { name: "Unmute sound effects" }).waitFor();
+  await host.getByRole("button", { name: "How to play" }).click();
+  await host.keyboard.press("Escape");
+  assert.deepEqual(await host.evaluate(() => window.clips), []);
+  await host.locator(".sound-toggle").click();
+  await host.waitForFunction(() => window.decoded.length === 13);
   for (const [width, height] of [
     [320, 568],
     [390, 844],
@@ -209,10 +262,14 @@ try {
   await host.getByText("Start Game").click();
   await host.locator(".intro").waitFor();
   await check(host, "group");
-  advance(5);
+  if (!realClock) advance(5);
   const word = await wordFor(host);
+  await submit(host, "a");
+  await host.getByText("Check the word length.").waitFor();
   await submit(host, word);
   await host.locator(".chips span").waitFor();
+  await submit(host, word);
+  await host.getByText("Already submitted.").waitFor();
   assert.equal(await guest.locator(".chips span").count(), 0);
   await submit(guest, word);
   await guest.locator(".chips span").waitFor();
@@ -234,8 +291,8 @@ try {
       .evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight),
   );
   await observer.setViewportSize({ width: 320, height: 740 });
-  advance(60);
-  await host.locator(".stage-banner").waitFor();
+  if (!realClock) advance(60);
+  await host.locator(".stage-banner").waitFor({ timeout: 70000 });
   await check(host, "results");
   advance(15);
   await guest.locator(".guess").waitFor();
@@ -251,6 +308,49 @@ try {
   await check(host, "tie");
   advance(15);
   await guest.locator(".champion").waitFor();
+  await host.waitForFunction(() =>
+    window.clips.some((c) => c.cue === "champion"),
+  );
+  const clips = await host.evaluate(() => window.clips);
+  const played = (name) => clips.filter((c) => c.cue === name);
+  const observed = new Set(
+    [...clips, ...(await guest.evaluate(() => window.clips))].map((c) => c.cue),
+  );
+  for (const cue of [
+    "click",
+    "join",
+    "start",
+    "valid",
+    "invalid",
+    "duplicate",
+    "time",
+    "score",
+    "qualify",
+    "eliminate",
+    "champion",
+  ])
+    assert(observed.has(cue), cue);
+  assert.equal(played("join").length, 2);
+  assert.equal(played("time").length, 2);
+  assert.equal(played("champion").length, 1);
+  if (realClock) {
+    assert.equal(played("count").length, 3);
+    assert.equal(played("tick").length, 10);
+    const timing = clips.filter((c) =>
+      ["tick", "count", "time", "score", "eliminate"].includes(c.cue),
+    );
+    for (let i = 1; i < timing.length; i++) {
+      const previousEnd = Math.min(
+        timing[i - 1].at + timing[i - 1].duration,
+        timing[i - 1].stoppedAt ?? Infinity,
+      );
+      assert(
+        timing[i].at >= previousEnd,
+        "Audio overlap",
+      );
+    }
+  }
+  console.log("Sound cues verified", [...observed].join(", "));
   assert.equal(await guest.locator(".champion h2").innerText(), "Charlie");
   await check(guest, "champion");
   await host.getByText("Tournament", { exact: true }).click();

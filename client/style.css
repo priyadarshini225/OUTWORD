@@ -45,7 +45,21 @@ header {
   border-radius: 100px;
   padding: 10px 17px;
 }
-.help:hover {
+.sound-toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #abbcff40;
+  background: #7186e011;
+  color: var(--color-ice);
+}
+.sound-toggle:has(.lucide-volume-x) {
+  color: #bac7eb;
+}
+.help:hover,
+.sound-toggle:hover {
   background: #33468c66;
 }
 .connection {
@@ -372,6 +386,17 @@ strong {
   }
   .details {
     font-size: 13px;
+  }
+}
+@media (max-width: 400px) {
+  .help span {
+    display: none;
+  }
+  .help {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
   }
 }
 @media (max-height: 680px) and (max-width: 800px) {

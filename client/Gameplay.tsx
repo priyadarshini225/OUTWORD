@@ -15,6 +15,9 @@ import { Tiles } from "./ui";
 import { Results } from "./Results";
 import "./game.css";
 import { TournamentBar } from "./Tournament";
+import { sounds } from "./audio";
+import { wordCue } from "./soundEvents";
+import { useCountdown } from "./useSound";
 
 type PlayProps = Controls & {
   room: Lobby;
@@ -105,7 +108,10 @@ function WordInput({
           input.value = "";
           input.focus({ preventScroll: true });
           const result = await submit(value);
-          if (sequence.current === attempt) setFeedback(result);
+          if (field.current === input && sequence.current === attempt) {
+            setFeedback(result);
+            void sounds.play(wordCue(result));
+          }
         }}
       >
         <input
@@ -161,7 +167,12 @@ function WordInput({
         <h3>
           Your words <small>{words.length}</small>
         </h3>
-        <div className="chips" tabIndex={0} role="region" aria-label="Accepted words">
+        <div
+          className="chips"
+          tabIndex={0}
+          role="region"
+          aria-label="Accepted words"
+        >
           {words.length ? (
             [...words].reverse().map((word) => (
               <motion.span
@@ -183,6 +194,7 @@ function WordInput({
 export function Gameplay(props: PlayProps) {
   const { game, room, id, send, disabled, offset } = props;
   const { seconds, fraction } = useClock(game, offset);
+  useCountdown(game, seconds, disabled);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [game.phase]);
@@ -240,8 +252,12 @@ export function Gameplay(props: PlayProps) {
           <section className="panel board">
             <div className={"clock " + (seconds <= 10 ? "urgent" : "")}>
               <Clock3 size={21} />
-              <time role="timer" dateTime={'PT'+seconds+'S'}>{time}</time>
-              <span className="sr-only" aria-live="polite">{[30,10,5].includes(seconds)?seconds+' seconds left':''}</span>
+              <time role="timer" dateTime={"PT" + seconds + "S"}>
+                {time}
+              </time>
+              <span className="sr-only" aria-live="polite">
+                {[30, 10, 5].includes(seconds) ? seconds + " seconds left" : ""}
+              </span>
               {me ? (
                 <small>
                   Stage score <strong>{me.total}</strong>

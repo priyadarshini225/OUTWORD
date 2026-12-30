@@ -1,0 +1,14 @@
+OUTWORD sound effects
+
+These sound effects are derived from Kenney's UI Audio, Digital Audio, and
+Interface Sounds packs:
+
+https://kenney.nl/assets/ui-audio
+https://kenney.nl/assets/digital-audio
+https://kenney.nl/assets/interface-sounds
+
+The packs are released under Creative Commons Zero (CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The selected effects have been trimmed, resampled, and adjusted for playback
+in OUTWORD. Kenney attribution is appreciated but not required.
