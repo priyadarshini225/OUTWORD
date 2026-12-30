@@ -4,9 +4,11 @@
 
 The production server adds a restrictive Content Security Policy and standard browser security headers. `render.yaml` describes one Render web service with the production build and health check. Rooms, matches and the per-process signing key remain in memory; this configuration does not provide durable sessions or multi-instance coordination.
 
-The local Playwright check uses the built app, three isolated browser profiles and Chrome. It exercised the guide, room creation and joining, a shared answer, private word restoration, results, spectator view, tie-break, champion and tournament overview at desktop and small mobile viewports. Axe reported zero WCAG 2.1 A/AA violations across all 15 checked screens.
+Vitest passed 45 tests across five files. See [the vocabulary review](DICTIONARY.md) for the production dictionary checks. The local Playwright check uses the built app, three isolated browser profiles and Chrome. It exercised the guide, room creation and joining, a shared answer, private word restoration, results, spectator view, tie-break, champion and tournament overview at desktop and small mobile viewports. Axe reported zero violations in 19 screen checks using the wcag2a, wcag2aa and wcag21aa tags. Automated scans cover only part of accessibility.
 
-The local WebSocket load run connected 100 players in 20 groups, including 10 reconnects, and completed the initial stage with no unexpected disconnects. It recorded 1,220 acknowledgments (1,020 accepted and 200 rejected), p50/p95/p99/max acknowledgment latency of 27.46/95.45/120.26/128.43 ms, 90 MiB peak sampled RSS and 24.51 ms event-loop-delay p99. The final reveal arrived 47 ms after the deadline. This is one local run, not a production capacity guarantee. Run the checks with `npm run e2e` and `npm run load`; the browser check needs Chrome, and `LOAD_PORT` overrides the load runner's default port.
+The local WebSocket load run connected 100 players in 20 groups, including 10 reconnects, and completed the initial stage with no unexpected disconnects. It recorded 1,220 acknowledgments (1,020 accepted and 200 rejected), p50/p95/p99/max acknowledgment latency of 36.86/94.73/119.53/129.53 ms, 90 MiB peak sampled RSS and 26.39 ms event-loop-delay p99. The final reveal arrived 74 ms after the deadline. This is one local run, not a production capacity guarantee. Run the checks with `npm run e2e` and `npm run load`; the browser check needs Chrome, and `LOAD_PORT` overrides the load runner's default port.
+
+Earlier phase verification sections below record results at each milestone. The current release checks above supersede those snapshots.
 
 ## Phase 4 tournament lifecycle
 
@@ -80,17 +82,17 @@ Headless Chrome checks ran against Vite and the built server with separate cooki
 
 Express and Socket.IO share an HTTP server. Production serves only dist/client. The dictionary remains in dist/server/data and is resolved relative to the compiled module. Vite runs only during development. React displays a connection status after the server responds to an empty sync event with ready and a server timestamp. The server ignores sync payloads with arguments. No client gameplay events exist yet.
 
-Shared TypeScript contracts avoid incompatible client and server event signatures. Runtime checks remain necessary for every incoming payload. The dictionary and scoring modules have no UI dependencies. Future room handlers will call these modules and send only authorized views to each socket.
+Shared TypeScript contracts avoid incompatible client and server event signatures. Runtime checks remain necessary for every incoming payload. The dictionary and scoring modules have no UI dependencies. Room handlers call these modules and send only authorized views to each socket.
 
 ## Dictionary and selection
 
-The filtered SCOWL list contains 26,409 entries. Exact word membership uses a Set. Length indexes feed position masks that reveal between one and ceil(length / 3) letters. Each mask groups words by the letters at those positions. We keep counts instead of duplicating every possible answer per pattern. Pool construction consumes startup time to reduce work during rounds.
+The filtered SCOWL list contains 26,208 entries. Exact word membership uses a Set. Length indexes feed position masks that reveal between one and ceil(length / 3) letters. Each mask groups words by the letters at those positions. We keep counts instead of duplicating every possible answer per pattern. Pool construction consumes startup time to reduce work during rounds.
 
 | Difficulty | Lengths | Answer range | Minimum tier 10 or 20 matches | Patterns |
 | --- | --- | --- | --- | --- |
-| Easy | 3–4 | 20–60 | 5 | 184 |
-| Medium | 5–6 | 15–45 | 4 | 1,664 |
-| Hard | 7–8 | 10–35 | 3 | 10,902 |
+| Easy | 3–4 | 20–60 | 5 | 176 |
+| Medium | 5–6 | 15–45 | 4 | 1,658 |
+| Hard | 7–8 | 10–35 | 3 | 10,897 |
 
 A draw prefers fresh patterns of one length within a band of ten consecutive answer counts. A random seed anchors the comparison of common matches, total matches and revealed positions. If no band holds enough patterns the draw widens across the level and uses previously seen patterns only after fresh options run out. The caller owns tournament history. Commonness is a proxy from SCOWL tiers. These thresholds need human playtesting. The filter reduces inappropriate words and proper nouns but may miss ambiguous entries or reject valid forms. Competitive input uses lowercase ASCII internally. Convert patterns to uppercase only for presentation.
 
@@ -98,8 +100,8 @@ A draw prefers fresh patterns of one length within a band of ten consecutive ans
 
 - Shuffle unique player IDs using Fisher–Yates and Node randomInt. Divide N players into ceil(N / 5) groups. Give each floor(N / groups) members, then one more to each of the first N mod groups groups. For 13 players this yields 5, 4 and 4.
 - Count each accepted word once per player using Sets. Award 6,000 integer units divided by its group frequency. Sixty units equal one point, so all possible splits are exact. Three three-way splits total 100.00. Rank on units and round only for display.
-- Filter out players who have been offline for at least 60 seconds at evaluation. Keep scores and submissions intact. Compare stage units, then exclusive count. Only tied leaders enter a 30-second sudden death. Compare sudden units, sudden exclusives, earliest server submission time, then lowest unique rank from a preassigned random permutation. Missing submissions have no time advantage. The tournament controller will supply server times and ranks in Phase 4.
-- A group without eligible players contributes no qualifier. Zero qualifiers ends the competition without a champion, one wins directly and two or more regroup. The algorithms are pure decisions. Live disconnect handling, timeout scheduling and automatic transitions belong to later phases.
+- Filter out players who have been offline for at least 60 seconds at evaluation. Keep scores and submissions intact. Compare stage units, then exclusive count. Only tied leaders enter a 30-second sudden death. Compare sudden units, sudden exclusives, earliest server submission time, then lowest unique rank from a preassigned random permutation. Missing submissions have no time advantage. The tournament controller supplies server times and ranks.
+- A group without eligible players contributes no qualifier. Zero qualifiers ends the competition without a champion, one wins directly and two or more regroup. The algorithms are pure decisions. Live disconnect handling, timeout scheduling and automatic transitions are coordinated by the room and match controllers.
 
 ## Phase 1 verification
 

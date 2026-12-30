@@ -2,7 +2,11 @@
 
 **Think fast. Find what others miss.**
 
-OUTWORD is a browser word game for short team tournaments. Phase 4 of 5 supports real-time play from the invitation lobby through qualifying stages, sudden death and the championship. Eliminated players can follow the remaining groups.
+[Play OUTWORD](https://outword.onrender.com/) · [Set up a match](https://outword.onrender.com/#create) · [Mobile preview](docs/match-phone.png)
+
+Compete with 2–100 players in a timed word tournament. Find words that fit the pattern, split points for shared answers and advance by winning your group.
+
+![Match setup and live tournament path](docs/match-setup.png)
 
 ## Run locally
 
@@ -44,7 +48,7 @@ The smoke check runs a temporary built server on port 4182 by default. Stop othe
 
 The browser check uses a local production build and installed Chrome; it exercises a tournament at desktop and mobile sizes and checks rendered screens with axe. The load check starts an isolated local server and 100 WebSocket clients. Set `LOAD_PORT` to change its default port 4196. These are local verification tools, not hosted-capacity guarantees.
 
-For a single persistent Node service install with `npm ci` including dev dependencies, run `npm run build`, then use `npm start`. Keep package.json, production dependencies and the whole dist directory. Health endpoint `GET /health` returns JSON. Allow WebSocket upgrades on the same origin. [render.yaml](render.yaml) configures a single Render web service. Room, match and signing-key state are in memory, so restarts clear active sessions and multiple instances are not supported. Hosted deployment and production load testing remain outstanding.
+For a single persistent Node service install with `npm ci` including dev dependencies, run `npm run build`, then use `npm start`. Keep package.json, production dependencies and the whole dist directory. Health endpoint `GET /health` returns JSON. Allow WebSocket upgrades on the same origin. [render.yaml](render.yaml) configures a single Render web service. Room, match and signing-key state are in memory, so restarts clear active sessions and multiple instances are not supported. The live app uses Render Free. It can take a minute to wake after inactivity. See [Render's free service limits](https://render.com/docs/free). Test the deployed URL with two separate browser profiles before a demo. Hosted capacity has not been benchmarked.
 
 ## Rules
 
@@ -58,14 +62,14 @@ An explicit departure forfeits eligibility immediately. A network disconnect pre
 
 The modified dictionary in [server/data](server/data) derives from [SCOWL 2020.12.07](https://deb.debian.org/debian/pool/main/s/scowl/scowl_2020.12.07.orig.tar.gz). Copyright 2000–2018 Kevin Atkinson and contributing authors, including Copyright (c) J Ross Beresford 1993–1999. See the [complete copyright, permissions and third-party statements](server/data/SCOWL-Copyright.txt). Retain these notices with all copies. The production build copies the full notice with the modified dictionary. Space Grotesk and Barlow Condensed are served locally with license files copied from their Fontsource packages.
 
-To regenerate the checked-in TSV, install tar and run `npm run dictionary`. The script checks the pinned SHA-256, extracts ordinary English, American and British word lists at tiers 10, 20, 35 and 40, excludes non-lowercase and non-ASCII entries before normalization, limits length to 3–8, filters [workplace exclusions](scripts/exclusions.txt) and keeps the earliest tier per word. Reuse a previously downloaded archive with `npm run dictionary -- --offline`. Rebuild and retest after changing the list.
+To regenerate the checked-in TSV, install tar and run `npm run dictionary`. The script checks the pinned SHA-256, extracts ordinary English, American and British word lists at tiers 10, 20, 35 and 40, excludes non-lowercase and non-ASCII entries before normalization, limits length to 3–8, filters [workplace exclusions](scripts/exclusions.txt) and keeps the earliest tier per word and applies the pinned casual vocabulary review. See [dictionary sources, editorial policy, notices and verification](docs/DICTIONARY.md). Reuse a previously downloaded archive with `npm run dictionary -- --offline`. Rebuild and retest after changing the list.
 
 See [architecture and verification notes](docs/ARCHITECTURE.md) for algorithms, actual results and limits.
 
-## Roadmap
+## Design and implementation
 
-1. Foundation, dictionary and game algorithms — complete.
-2. Rooms, lobby, invitation links, QR codes and sessions — implemented.
-3. Timed gameplay, private submissions and results — implemented.
-4. Tournament progression, spectators and champions — implemented.
-5. Polish, browser and load testing, deployment and publication.
+React renders views from server events. Shared TypeScript types describe commands and snapshots. Vite builds the client, and Express and Socket.IO share one origin for the signed session cookie and live events. The server owns deadlines, accepted words, scoring and qualification.
+
+Match setup previews the bracket using the same [group sizing function](shared/groupSizes.ts) as the server. For N players, form ceil(N / 5) groups. Divide players evenly and assign the remainder one per group. The preview assumes a full room with one winner per group. Actual assignments use shuffled connected competitors at launch.
+
+For a demo walkthrough and technical trade-offs see the [interview guide](docs/INTERVIEW.md).

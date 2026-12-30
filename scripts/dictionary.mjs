@@ -39,6 +39,20 @@ for (const tier of [10, 20, 35, 40])
         words.set(word, tier);
     }
   }
+// Reviewed exceptions are pinned so regeneration does not require a frequency download.
+const reviewed = (kind) =>
+  readFileSync("scripts/casual-" + kind + ".txt", "utf8")
+    .trim()
+    .split(/\r?\n/);
+for (const word of reviewed("exclude")) {
+  if (!words.delete(word)) throw Error("Unknown exclusion: " + word);
+}
+for (const word of reviewed("include")) {
+  if (!/^[a-z]{3,8}$/.test(word) || blocked(word) || words.has(word))
+    throw Error("Invalid addition: " + word);
+  // Keep the existing common-word threshold independent of manual additions.
+  words.set(word, 40);
+}
 mkdirSync("server/data", { recursive: true });
 writeFileSync("server/data/SCOWL-Copyright.txt", extract("Copyright"));
 writeFileSync(

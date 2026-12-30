@@ -7,6 +7,67 @@ import {
 } from "../server/dictionary/patterns";
 import { lengths } from "../shared/contracts";
 const dictionary = loadWords();
+it("keeps everyday words and rejects guess fragments and unsuitable entries", () => {
+  for (const word of [
+    "geed",
+    "hes",
+    "shes",
+    "mys",
+    "gyp",
+    "gypped",
+    "wot",
+    "prof",
+    "secs",
+    "yest",
+    "sics",
+    "shuckses",
+  ])
+    expect(dictionary.words.has(word), word).toBe(false);
+  for (const word of [
+    "pip",
+    "pips",
+    "soy",
+    "soya",
+    "tram",
+    "trams",
+    "emoji",
+    "emojis",
+    "texted",
+    "texting",
+    "yogurt",
+    "yoghurt",
+    "tire",
+    "tyre",
+    "geese",
+    "children",
+    "swam",
+    "ewe",
+    "yew",
+  ])
+    expect(dictionary.words.has(word), word).toBe(true);
+  for (const word of ["JEE", "MEE"])
+    expect(validateWord(word, "_e_", dictionary, new Set())).toEqual({
+      error: "dictionary",
+    });
+});
+it.each([
+  ["Easy", "_e_", ["tee", "gee", "bed", "gem", "hen", "web"]],
+  ["Easy", "_am_", ["game", "name"]],
+  ["Medium", "a___e", ["apple", "alone"]],
+  ["Hard", "pla____", ["playing", "players"]],
+] as const)(
+  "checks generated %s pattern %s against actual answers",
+  (level, pattern, examples) => {
+    const entry = buildPool(dictionary, level).find((p) => p.text === pattern);
+    const answers = dictionary.byLength
+      .get(pattern.length)!
+      .filter(
+        (word) => "word" in validateWord(word, pattern, dictionary, new Set()),
+      );
+    expect(entry?.count).toBe(answers.length);
+    expect(answers).toEqual(expect.arrayContaining([...examples]));
+  },
+);
 it("normalizes ASCII, protects accepted answers and rejects malformed input", () => {
   const accepted = new Set(["lake"]);
   const check = (input: unknown) =>
