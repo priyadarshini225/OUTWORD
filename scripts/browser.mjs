@@ -162,17 +162,49 @@ try {
   await check(host, "create");
   await host.getByText("Create Room").click();
   const code = await host.locator(".digits").innerText();
-  for (const [page, name] of [
-    [guest, "Charlie"],
-    [observer, "Jamie"],
+  await guest.setViewportSize({ width: 1440, height: 850 });
+  await guest.goto(url);
+  await guest.getByRole("button", { name: "Join Game" }).click();
+  const key = guest.getByLabel("Room code", { exact: true });
+  await check(guest, "join-empty");
+  await key.pressSequentially("abc23");
+  assert.equal(await key.evaluate((input) => input.validity.tooShort), true);
+  await key.press("4");
+  await key.press("ArrowLeft");
+  await key.press("Backspace");
+  await key.press("5");
+  assert.equal(await key.inputValue(), "abc254");
+  await guest.getByLabel("Your name").fill("Charlie");
+  await check(guest, "join-desktop");
+  await key.fill("111111");
+  await key.press("Enter");
+  await guest
+    .getByRole("alert")
+    .filter({ hasText: "Enter a valid six-character room code." })
+    .waitFor();
+  await guest.getByRole("button", { name: "Dismiss" }).click();
+  assert.equal(await guest.getByLabel("Your name").inputValue(), "Charlie");
+  await key.fill("");
+  await key.pressSequentially(code.toLowerCase());
+  assert.equal(await key.evaluate((input) => input.scrollLeft), 0);
+  await guest.setViewportSize({ width: 375, height: 812 });
+  await check(guest, "join-375");
+  await key.press("Enter");
+  await guest.locator(".roster").waitFor();
+  await observer.goto(url + "#join/" + code);
+  await observer.getByLabel("Your name").fill("Jamie");
+  assert.equal(await observer.getByLabel("Room code").inputValue(), code);
+  for (const [width, height] of [
+    [768, 1024],
+    [320, 568],
+    [390, 844],
+    [1280, 720],
   ]) {
-    await page.goto(url + "#join/" + code);
-    await page.getByLabel("Your name").fill(name);
-    assert.equal(await page.getByLabel("Room code").inputValue(), code);
-    await check(page, "join-" + page.viewportSize().width);
-    await page.getByText("Join Room").click();
-    await page.locator(".roster").waitFor();
+    await observer.setViewportSize({ width, height });
+    await check(observer, "join-" + width);
   }
+  await observer.getByText("Join Room").click();
+  await observer.locator(".roster").waitFor();
   await check(host, "lobby");
   await host.getByText("Start Game").click();
   await host.locator(".intro").waitFor();

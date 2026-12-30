@@ -20,12 +20,6 @@
     inset 0 1px #a2cfff22;
   padding: clamp(18px, 3vw, 32px);
 }
-.entry {
-  max-width: 490px;
-  margin: auto;
-  display: grid;
-  gap: 18px;
-}
 .workspace h2 {
   font-weight: 700;
   font-size: clamp(26px, 4vw, 37px);
@@ -53,14 +47,6 @@
 .copy:hover {
   color: white;
 }
-.entry label,
-.entry legend {
-  font-weight: 600;
-  font-size: 14px;
-  color: #d7e2ff;
-  min-width: 0;
-}
-.entry input,
 .invitation input {
   background: #060e28;
   border: 1px solid #374b81;
@@ -68,21 +54,16 @@
   margin-top: 7px;
   width: 100%;
 }
-.entry input,
 .invitation input {
   padding: 11px 13px;
   font-size: 16px;
   color: white;
 }
-.entry .code,
 .digits {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-ice);
   font-weight: 700;
-}
-.entry .code {
-  font-size: 23px;
 }
 .workspace small,
 .hint,
@@ -271,9 +252,6 @@
   .summary {
     font-size: 13px;
     margin-bottom: 16px;
-  }
-  .entry {
-    gap: 15px;
   }
   .roster ul {
     max-height: 32vh;

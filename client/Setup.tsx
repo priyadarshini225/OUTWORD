@@ -9,23 +9,16 @@ import {
   Gamepad2,
   Layers3,
   Minus,
-  Pencil,
   Plus,
   Shield,
   Timer,
   Users,
   Zap,
 } from "lucide-react";
-import {
-  defaults,
-  lengths,
-  nameLimit,
-  rules,
-  type Difficulty,
-} from "../shared/contracts";
+import { defaults, lengths, rules, type Difficulty } from "../shared/contracts";
 import { groupSizes } from "../shared/groupSizes";
 import type { Controls } from "./useRoom";
-import { Button } from "./ui";
+import { Button, PlayerName } from "./ui";
 
 const badges = { Easy: Shield, Medium: Zap, Hard: Flame };
 const levels = Object.keys(lengths) as Difficulty[];
@@ -240,27 +233,7 @@ export function Setup({ send, disabled }: Controls) {
           </h2>
         </div>
         <div className="identity">
-          <label>
-            <span className="crest" aria-hidden="true">
-              {Array.from(name.trim())[0]?.toUpperCase() || (
-                <Zap fill="currentColor" />
-              )}
-            </span>
-            <span className="handle">
-              Your nickname
-              <input
-                aria-label="Your name"
-                name="nickname"
-                value={name}
-                onChange={(e) => setName(e.currentTarget.value)}
-                required
-                maxLength={nameLimit}
-                autoComplete="nickname"
-                placeholder="Enter a nickname"
-              />
-              <Pencil size={15} />
-            </span>
-          </label>
+          <PlayerName name={name} onChange={setName} />
           <div className="roles" role="group" aria-label="Your role">
             <button
               type="button"

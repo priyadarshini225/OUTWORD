@@ -15,6 +15,7 @@ import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource/barlow-condensed/latin-900.css";
 import "./style.css";
 import "./setup.css";
+import "./join.css";
 
 function Arena() {
   return (
@@ -113,7 +114,7 @@ function Home() {
         className={
           game
             ? "home interior playing"
-            : create && !room
+            : (create || join) && !room
               ? "home interior setting-up"
               : content
                 ? "home interior"
