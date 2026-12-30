@@ -1,3 +1,4 @@
+import { groupSizes } from "../../shared/groupSizes.js";
 import { randomInt } from "node:crypto";
 import { rules } from "../../shared/contracts.js";
 
@@ -18,11 +19,8 @@ export function allocate(ids: readonly string[]) {
   )
     throw Error("Expected 2–100 distinct players");
   const order = shuffled(ids);
-  const count = Math.ceil(ids.length / rules.groupSize);
-  const base = Math.floor(ids.length / count);
   let offset = 0;
-  return Array.from({ length: count }, (_, i) => {
-    const size = base + Number(i < ids.length % count);
+  return groupSizes(ids.length).map((size) => {
     const group = order.slice(offset, offset + size);
     offset += size;
     return group;

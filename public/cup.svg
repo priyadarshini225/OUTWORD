@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-270 0 540 320" fill="none">
+ <defs>
+  <linearGradient id="metal">
+   <stop stop-color="#1e40bb"/><stop offset=".075" stop-color="#60ecff"/><stop offset=".16" stop-color="#e1ffff"/><stop offset=".23" stop-color="#498aff"/><stop offset=".5" stop-color="#1e34ab"/><stop offset=".68" stop-color="#13115b"/><stop offset=".87" stop-color="#824dff"/><stop offset=".95" stop-color="#ffaaff"/><stop offset="1" stop-color="#521ac7"/>
+  </linearGradient>
+  <linearGradient id="face" x2=".85" y2="1">
+   <stop stop-color="#87faff"/><stop offset=".28" stop-color="#358dff"/><stop offset=".6" stop-color="#2631d6"/><stop offset=".9" stop-color="#110961"/><stop offset="1" stop-color="#b449ff"/>
+  </linearGradient>
+  <linearGradient id="rim"><stop stop-color="#30dcff"/><stop offset=".26" stop-color="#fff"/><stop offset=".58" stop-color="#6792ff"/><stop offset="1" stop-color="#c081ff"/></linearGradient>
+  <linearGradient id="gold" x2=".5" y2="1"><stop stop-color="white"/><stop offset=".38" stop-color="#fff7a7"/><stop offset=".39" stop-color="#ffda49"/><stop offset="1" stop-color="#ff8b00"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#5baaff"/><stop offset=".45" stop-color="#334bff" stop-opacity=".55"/><stop offset="1" stop-color="#2727ff" stop-opacity="0"/></radialGradient>
+  <filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+  <g id="wing">
+   <path d="M-59 64H-126Q-126 132 -50 152" stroke="url(#metal)" stroke-width="14"/>
+   <path d="M-60 57H-133Q-133 136 -50 159M-70 71H-118Q-117 116 -58 142" stroke="url(#rim)" stroke-width="2"/>
+   <path d="M-134 83L-148 74L-144 96L-130 104Z" fill="url(#metal)"/>
+   <path d="M-96 155L-107 143M-107 162L-143 127M-122 168L-176 116" stroke="#659aff" opacity=".55"/>
+  </g>
+  <path id="spark" d="M0 -13L2 -2L12 0L2 2L0 13L-2 2L-12 0L-2 -2Z" fill="white"/>
+ </defs>
+ <ellipse cy="164" rx="268" ry="154" fill="url(#light)"/>
+ <g stroke="url(#rim)" opacity=".65">
+  <circle cy="148" r="142" stroke-dasharray="55 13 3 4 44 68" stroke-width="2"/>
+  <circle cy="148" r="135" stroke-dasharray="1 6" stroke-width="5"/>
+  <path d="M-153 212A166 166 0 0 1 -101 16M153 212A166 166 0 0 0 101 16"/>
+ </g>
+ <path d="M-96 268L-216 42L-140 90L-59 268M110 268L235 16L123 133L74 268" fill="url(#light)" opacity=".65"/>
+ <ellipse cy="270" rx="221" ry="41" stroke="url(#rim)" opacity=".45" stroke-dasharray="68 14 1 12"/>
+ <ellipse cy="273" rx="179" ry="30" stroke="url(#rim)" stroke-width="9" filter="url(#blur)"/>
+ <ellipse cy="274" rx="181" ry="29" fill="#131159" stroke="url(#metal)" stroke-width="4"/>
+ <ellipse cy="266" rx="181" ry="29" fill="#11104a" stroke="url(#rim)" stroke-width="3"/>
+ <ellipse cy="265" rx="156" ry="23" fill="url(#light)" stroke="url(#metal)" stroke-width="3"/>
+ <ellipse cy="262" rx="102" ry="14" fill="#070b37"/>
+ <path d="M-67 261V237L-54 225H54L67 237V261Z" fill="url(#metal)" stroke="url(#rim)"/>
+ <path d="M-67 237H67V257H-67Z" fill="#0f1456" stroke="url(#face)" stroke-width="3"/>
+ <path d="M-31 241H31L25 253H-25Z" fill="url(#gold)"/>
+ <path d="M-47 225Q-10 219 -19 167H19Q10 219 47 225Z" fill="url(#metal)" stroke="url(#rim)"/>
+ <path d="M-25 190H25L21 197H-21Z" fill="url(#gold)"/>
+ <use xlink:href="#wing"/><use xlink:href="#wing" transform="scale(-1 1)"/>
+ <path d="M-89 44H89Q82 166 0 187Q-82 166 -89 44Z" fill="url(#metal)" stroke="url(#rim)" stroke-width="2"/>
+ <path d="M-66 49H66Q58 147 0 180Q-58 147 -66 49Z" fill="url(#face)"/>
+ <path d="M-86 53L-32 119L-55 55M-59 121L0 180L-25 140M59 121L0 180L25 140M36 55L14 123L75 52" fill="url(#rim)" opacity=".24"/>
+ <path d="M-95 34H95L91 52H-91Z" fill="url(#metal)" stroke="url(#rim)" stroke-width="2"/>
+ <path d="M-95 36H95" stroke="white" stroke-width="3"/>
+ <path d="M0 64L40 78L34 126L0 155L-34 126L-40 78Z" fill="#111366" stroke="url(#rim)" stroke-width="3"/>
+ <path d="M15 73L-25 115H-5L-14 143L25 100H5Z" fill="url(#gold)" stroke="#fff8b8"/>
+ <use xlink:href="#spark" x="-72" y="35"/><use xlink:href="#spark" x="123" y="96"/><use xlink:href="#spark" x="67" y="246"/>
+ <use xlink:href="#spark" transform="translate(-182 186) scale(.6)"/><use xlink:href="#spark" transform="translate(191 159) scale(.65)"/>
+ <path stroke="url(#rim)" stroke-width="5" d="M-211 135l-6 -19M-112 213l-9 -10M215 202l9 -18M102 39l9 -17M164 105l12 -6M-173 67l-8 -11"/>
+</svg>

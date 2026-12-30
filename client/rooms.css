@@ -61,8 +61,7 @@
   min-width: 0;
 }
 .entry input,
-.invitation input,
-.segments {
+.invitation input {
   background: #060e28;
   border: 1px solid #374b81;
   border-radius: 12px;
@@ -85,53 +84,11 @@
 .entry .code {
   font-size: 23px;
 }
-.numbers {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.numbers input {
-  font-weight: 700;
-  font-size: 19px;
-  padding: 8px 10px;
-}
 .workspace small,
 .hint,
 .summary {
   color: #a7b8de;
   font-size: 13px;
-}
-.numbers small {
-  display: block;
-  margin-top: 4px;
-  font-weight: 500;
-}
-.numbers + .hint {
-  margin-top: -11px;
-}
-.entry fieldset {
-  min-width: 0;
-}
-.segments {
-  display: flex;
-  padding: 4px;
-}
-.segments button {
-  flex: 1;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 0;
-  border-radius: 8px;
-  color: #9db2df;
-  font-size: 14px;
-  font-weight: 600;
-}
-.segments button[aria-pressed="true"] {
-  background: #274090;
-  color: white;
-  box-shadow: inset 0 0 0 1px #5387ff;
 }
 .workspace .action {
   height: 54px;
@@ -261,10 +218,18 @@
   padding-inline: 6px;
   font-size: 22px;
 }
-.notice .resume{font-size:15px;text-decoration:underline}
-.entry .estimate{display:flex;align-items:center;gap:6px;color:#b8d9ff}
-.roster ul:focus-visible,.chips:focus-visible{border-radius:6px}
-.segments button,.subtle,.copy{min-height:36px}
+.notice .resume {
+  font-size: 15px;
+  text-decoration: underline;
+}
+.roster ul:focus-visible,
+.chips:focus-visible {
+  border-radius: 6px;
+}
+.subtle,
+.copy {
+  min-height: 36px;
+}
 @media (max-width: 720px) {
   .lobby-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -310,10 +275,6 @@
   .entry {
     gap: 15px;
   }
-  .numbers label span,
-  .segments button {
-    font-size: 12px;
-  }
   .roster ul {
     max-height: 32vh;
   }
@@ -322,9 +283,6 @@
   }
 }
 @media (max-width: 365px) {
-  .numbers svg {
-    display: none;
-  }
   .roster li button {
     padding: 6px;
   }

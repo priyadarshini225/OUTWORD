@@ -19,6 +19,7 @@ const people = Array.from({ length: 100 }, (_, i) => ({
   updates: 0,
 }));
 const latencies = [];
+let accepted = 0;
 let rss = 0,
   loop = 0,
   drops = 0,
@@ -80,8 +81,10 @@ async function submit(p, word, valid = true) {
     .timeout(5000)
     .emitWithAck("word:submit", { roundId: p.game.roundId, word });
   latencies.push(performance.now() - start);
-  if (valid) assert.equal(ack.word, word);
-  else assert.ok(ack.error);
+  if (valid) {
+    assert.equal(ack.word, word);
+    accepted++;
+  } else assert.ok(ack.error);
 }
 try {
   let ready = false;
@@ -151,6 +154,10 @@ try {
     people.filter((p) => p.leader).map((p) => submit(p, p.answers[10])),
   );
   await waitFor(() => people.every((p) => p.game.phase === "results"), 14000);
+  assert.equal(accepted, 1020);
+  assert.equal(latencies.length, 1220);
+  assert(resultsAt >= deadline);
+  assert(people.every((p) => p.updates === 51));
   for (const p of people) {
     const row = p.game.players.find((m) => m.id === p.id);
     assert.equal(row.total, p.leader ? "300.00" : "200.00");
@@ -164,11 +171,11 @@ try {
     );
   }
   await waitFor(() => people.every((p) => p.game.stage === 2), 19000);
-  assert.equal(
+  assert.deepEqual(
     new Set(
       first.game.overview[1].groups.flatMap((g) => g.members.map((p) => p.id)),
-    ).size,
-    20,
+    ),
+    new Set(people.filter((p) => p.leader).map((p) => p.id)),
   );
   assert.equal(drops, 0);
   latencies.sort((a, b) => a - b);
@@ -180,8 +187,8 @@ try {
       reconnects: 10,
       unexpectedDisconnects: drops,
       acks: latencies.length,
-      accepted: 1020,
-      rejected: 200,
+      accepted,
+      rejected: latencies.length - accepted,
       p50ms: quantile(0.5),
       p95ms: quantile(0.95),
       p99ms: quantile(0.99),

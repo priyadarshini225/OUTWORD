@@ -1,127 +1,190 @@
-import assert from 'node:assert/strict'
-import {once} from 'node:events'
-import {mkdirSync} from 'node:fs'
-import {chromium} from 'playwright'
-import axe from 'axe-core'
-import express from 'express'
-import {createApp} from '../dist/server/app.js'
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { mkdirSync } from "node:fs";
+import { chromium } from "playwright";
+import axe from "axe-core";
+import express from "express";
+import { createApp } from "../dist/server/app.js";
 
 // Use the production bundles and real sockets. Only this local test controls the match clock.
-let offset=0
-const service=createApp(()=>Date.now()+offset)
-service.app.use(express.static('dist/client'))
-service.server.listen(0,'127.0.0.1')
-await once(service.server,'listening')
-const url='http://127.0.0.1:'+service.server.address().port+'/'
-const errors=[]
-let browser
-function advance(seconds){
- offset+=seconds*1000
- service.game.tick()
+let offset = 0;
+const service = createApp(() => Date.now() + offset);
+service.app.use(express.static("dist/client"));
+service.server.listen(0, "127.0.0.1");
+await once(service.server, "listening");
+const url = "http://127.0.0.1:" + service.server.address().port + "/";
+const errors = [];
+let browser;
+function advance(seconds) {
+  offset += seconds * 1000;
+  service.game.tick();
 }
-async function profile(width){
- const page=await browser.newPage({viewport:{width,height:820},reducedMotion:'reduce'})
- page.on('pageerror',e=>errors.push(e.message))
- page.setDefaultTimeout(10000)
- return page
+async function profile(width) {
+  const page = await browser.newPage({
+    viewport: { width, height: 820 },
+    reducedMotion: "reduce",
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.setDefaultTimeout(10000);
+  return page;
 }
-async function check(page,name){
- await page.evaluate(()=>document.fonts.ready)
- await page.waitForFunction(()=>[...document.getAnimations()].every(a=>a.effect?.getTiming().iterations===Infinity||a.playState!=='running'))
- assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),name+' overflows')
- await page.addScriptTag({content:axe.source})
- const issues=await page.evaluate(async()=>{
- const result=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})
- return result.violations.map(issue=>[issue.id,issue.nodes.slice(0,3).map(node=>node.target.join(' '))])
- })
- if(issues.length)errors.push({name,issues})
- if(process.env.CAPTURE==='1'){
- mkdirSync('.tmp/screens',{recursive:true})
- await page.screenshot({path:'.tmp/screens/'+name+'.png',fullPage:true})
- }
- console.log(name,issues.length,'violations')
+async function check(page, name) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() =>
+    [...document.getAnimations()].every(
+      (a) =>
+        a.effect?.getTiming().iterations === Infinity ||
+        a.playState !== "running",
+    ),
+  );
+  assert(
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+    name + " overflows",
+  );
+  await page.addScriptTag({ content: axe.source });
+  const issues = await page.evaluate(async () => {
+    const result = await window.axe.run(document, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
+    });
+    return result.violations.map((issue) => [
+      issue.id,
+      issue.nodes.slice(0, 3).map((node) => node.target.join(" ")),
+    ]);
+  });
+  if (issues.length) errors.push({ name, issues });
+  if (process.env.CAPTURE === "1") {
+    mkdirSync(".tmp/screens", { recursive: true });
+    await page.screenshot({
+      path: ".tmp/screens/" + name + ".png",
+      fullPage: true,
+    });
+  }
+  console.log(name, issues.length, "violations");
 }
-async function submit(page,word){
- const field=page.getByLabel('Your word',{exact:true})
- await field.fill(word)
- await field.press('Enter')
+async function submit(page, word) {
+  const field = page.getByLabel("Your word", { exact: true });
+  await field.fill(word);
+  await field.press("Enter");
 }
-async function wordFor(page){
- const pattern=(await page.locator('.pattern').innerText()).toLowerCase().replace(/\s/g,'')
- const match=new RegExp('^'+pattern.replaceAll('_','.')+'$')
- return [...service.dictionary.words].find(w=>match.test(w))
+async function wordFor(page) {
+  const pattern = (await page.locator(".pattern").innerText())
+    .toLowerCase()
+    .replace(/\s/g, "");
+  const match = new RegExp("^" + pattern.replaceAll("_", ".") + "$");
+  return [...service.dictionary.words].find((w) => match.test(w));
 }
-try{
- browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
- const host=await profile(1280),guest=await profile(375),observer=await profile(320)
- await host.goto(url)
- await check(host,'landing')
- await host.getByText('How to play').click()
- await check(host,'guide')
- await host.keyboard.press('Escape')
- await host.getByText('Create Game').click()
- await host.getByLabel('Your name').fill('Jordan')
- await host.locator('[name=rounds]').fill('1')
- await host.locator('[name=duration]').fill('60')
- await check(host,'create')
- await host.getByText('Create Room').click()
- const code=await host.locator('.digits').innerText()
- for(const [page,name] of [[guest,'Charlie'],[observer,'Jamie']]){
- await page.goto(url+'#join/'+code)
- await page.getByLabel('Your name').fill(name)
- assert.equal(await page.getByLabel('Room code').inputValue(),code)
- await check(page,'join-'+page.viewportSize().width)
- await page.getByText('Join Room').click()
- await page.locator('.roster').waitFor()
- }
- await check(host,'lobby')
- await host.getByText('Start Game').click()
- await host.locator('.intro').waitFor()
- await check(host,'group')
- advance(5)
- const word=await wordFor(host)
- await submit(host,word)
- await host.locator('.chips span').waitFor()
- assert.equal(await guest.locator('.chips span').count(),0)
- await submit(guest,word)
- await guest.locator('.chips span').waitFor()
- await submit(guest,word)
- await guest.getByText('Already submitted.').waitFor()
- await guest.reload()
- await guest.locator('.chips span').waitFor()
- assert.equal((await guest.locator('.chips span').innerText()).toLowerCase(),word)
- await check(host,'game')
- await check(guest,'mobile')
- await observer.setViewportSize({width:320,height:360})
- await check(observer,'short')
- assert(await observer.locator('.guess input').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight))
- await observer.setViewportSize({width:320,height:740})
- advance(60)
- await host.locator('.stage-banner').waitFor()
- await check(host,'results')
- advance(15)
- await guest.locator('.guess').waitFor()
- assert.equal(await observer.locator('.guess').count(),0)
- const tieWord=await wordFor(guest)
- await submit(guest,tieWord)
- await guest.locator('.chips span').waitFor()
- await check(observer,'spectator')
- await submit(host,tieWord)
- await host.locator('.chips span').waitFor()
- advance(30)
- await host.getByText('Tie-break results',{exact:true}).waitFor()
- await check(host,'tie')
- advance(15)
- await guest.locator('.champion').waitFor()
- assert.equal(await guest.locator('.champion h2').innerText(),'Charlie')
- await check(guest,'champion')
- await host.getByText('Tournament',{exact:true}).click()
- await check(host,'overview')
- await host.keyboard.press('Escape')
- await host.getByText('Home',{exact:true}).click()
- await host.getByText('Create Game').waitFor()
- assert.deepEqual(errors,[])
-}finally{
- await browser?.close()
- await service.io.close()
+try {
+  browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL || "chrome",
+  });
+  const host = await profile(1280),
+    guest = await profile(375),
+    observer = await profile(320);
+  await host.goto(url);
+  await check(host, "landing");
+  await host.getByText("How to play").click();
+  await check(host, "guide");
+  await host.keyboard.press("Escape");
+  await host.getByText("Create Game").click();
+  await host.getByLabel("Your name").fill("Jordan");
+  await host.setViewportSize({ width: 1855, height: 757 });
+  await check(host, "wide");
+  assert((await host.locator(".setup").boundingBox()).width > 1100);
+  await host.setViewportSize({ width: 980, height: 800 });
+  await check(host, "compact");
+  await host.locator("[name=capacity]").fill("101");
+  assert.equal(
+    await host.locator(".setup").evaluate((form) => form.checkValidity()),
+    false,
+  );
+  await host.locator("[name=capacity]").fill("26");
+  await host.getByText("Spectate", { exact: true }).click();
+  await host.locator(".hard").click();
+  await host.locator("[name=duration]").fill("83");
+  await host.getByRole("button", { name: "Increase seconds" }).click();
+  assert.equal(await host.locator("[name=duration]").inputValue(), "84");
+  assert.equal(await host.locator(".preview li").count(), 4);
+  await host.setViewportSize({ width: 320, height: 740 });
+  await check(host, "setup-small");
+  await host.setViewportSize({ width: 390, height: 844 });
+  await check(host, "setup-phone");
+  await host.getByText("Play", { exact: true }).click();
+  await host.locator(".easy").click();
+  await host.locator("[name=capacity]").fill("5");
+  await host.locator("[type=range]").press("ArrowRight");
+  assert.equal(await host.locator("[name=capacity]").inputValue(), "6");
+  await host.setViewportSize({ width: 1280, height: 820 });
+  await host.locator(".round-options button").first().click();
+  await host.locator("[name=duration]").fill("60");
+  await check(host, "create");
+  await host.getByText("Create Room").click();
+  const code = await host.locator(".digits").innerText();
+  for (const [page, name] of [
+    [guest, "Charlie"],
+    [observer, "Jamie"],
+  ]) {
+    await page.goto(url + "#join/" + code);
+    await page.getByLabel("Your name").fill(name);
+    assert.equal(await page.getByLabel("Room code").inputValue(), code);
+    await check(page, "join-" + page.viewportSize().width);
+    await page.getByText("Join Room").click();
+    await page.locator(".roster").waitFor();
+  }
+  await check(host, "lobby");
+  await host.getByText("Start Game").click();
+  await host.locator(".intro").waitFor();
+  await check(host, "group");
+  advance(5);
+  const word = await wordFor(host);
+  await submit(host, word);
+  await host.locator(".chips span").waitFor();
+  assert.equal(await guest.locator(".chips span").count(), 0);
+  await submit(guest, word);
+  await guest.locator(".chips span").waitFor();
+  await submit(guest, word);
+  await guest.getByText("Already submitted.").waitFor();
+  await guest.reload();
+  await guest.locator(".chips span").waitFor();
+  assert.equal(
+    (await guest.locator(".chips span").innerText()).toLowerCase(),
+    word,
+  );
+  await check(host, "game");
+  await check(guest, "mobile");
+  await observer.setViewportSize({ width: 320, height: 360 });
+  await check(observer, "short");
+  assert(
+    await observer
+      .locator(".guess input")
+      .evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight),
+  );
+  await observer.setViewportSize({ width: 320, height: 740 });
+  advance(60);
+  await host.locator(".stage-banner").waitFor();
+  await check(host, "results");
+  advance(15);
+  await guest.locator(".guess").waitFor();
+  assert.equal(await observer.locator(".guess").count(), 0);
+  const tieWord = await wordFor(guest);
+  await submit(guest, tieWord);
+  await guest.locator(".chips span").waitFor();
+  await check(observer, "spectator");
+  await submit(host, tieWord);
+  await host.locator(".chips span").waitFor();
+  advance(30);
+  await host.getByText("Tie-break results", { exact: true }).waitFor();
+  await check(host, "tie");
+  advance(15);
+  await guest.locator(".champion").waitFor();
+  assert.equal(await guest.locator(".champion h2").innerText(), "Charlie");
+  await check(guest, "champion");
+  await host.getByText("Tournament", { exact: true }).click();
+  await check(host, "overview");
+  await host.keyboard.press("Escape");
+  await host.getByText("Home", { exact: true }).click();
+  await host.getByText("Create Game").waitFor();
+  assert.deepEqual(errors, []);
+} finally {
+  await browser?.close();
+  await service.io.close();
 }

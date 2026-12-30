@@ -12,6 +12,7 @@ import { Button } from "./ui";
 import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource/barlow-condensed/latin-900.css";
 import "./style.css";
+import "./setup.css";
 
 function Arena() {
   return (
@@ -103,7 +104,7 @@ function Home() {
   return (
     <div
       className={
-        game ? "home interior playing" : content ? "home interior" : "home"
+        game ? "home interior playing" : create && !room ? "home interior setting-up" : content ? "home interior" : "home"
       }
     >
       <Arena />
